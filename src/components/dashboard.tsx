@@ -177,8 +177,8 @@ export function Dashboard({
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Built for a 12-year developer moving from JS/Java/SQL into AI + data
-n              engineering. Six phases, six portfolio projects, every resource hand-picked
-n              and verified — free-first ({freeShare}% of the library is free).
+              engineering. Six phases, six portfolio projects, every resource hand-picked
+              and verified — free-first ({freeShare}% of the library is free).
             </p>
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Stat value={`${TOTAL_HOURS} h`} label="planned hours" />
