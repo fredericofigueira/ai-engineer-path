@@ -14,13 +14,17 @@ import {
 } from "lucide-react";
 import {
   PHASES,
+  PLAN_START,
   TOTAL_HOURS,
   TOTAL_RESOURCES,
   WEEKS,
+  currentWeek,
+  daysUntilStart,
   weekDates,
   type Week,
 } from "@/lib/plan-data";
-import { useProgress } from "@/lib/store";
+import { exportProgress, useProgress } from "@/lib/store";
+import { toast } from "@/hooks/use-toast";
 import { PHASE_STYLE, ProgressRing, ResourceLine } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -122,27 +126,14 @@ export function Dashboard({
   const weeksDone = Object.values(doneWeeks).filter(Boolean).length;
   const pct = Math.round((weeksDone / WEEKS.length) * 100);
 
-  const START = new Date(2026, 11, 7);
-  const END = new Date(2027, 6, 18);
-  const beforeStart = today ? today.getTime() < START.getTime() : true;
-  const daysToStart = Math.ceil((START.getTime() - (today ?? new Date()).getTime()) / 86400000);
-  const focusWeek = useMemo(() => {
-    if (!today) return WEEKS[0];
-    if (today.getTime() < START.getTime()) return WEEKS[0];
-    const elapsed = Math.floor((today.getTime() - START.getTime()) / (7 * 86400000));
-    return WEEKS[Math.min(31, Math.max(0, elapsed))];
-  }, [today]);
+  const beforeStart = today ? today.getTime() < PLAN_START.getTime() : true;
+  const daysToStart = daysUntilStart(today ?? new Date());
+  const focusWeek = today ? WEEKS[currentWeek(today) - 1] : WEEKS[0];
 
   const exportJson = () => {
-    const state = useProgress.getState();
-    const payload = {
-      doneWeeks: state.doneWeeks,
-      doneResources: state.doneResources,
-      doneCriteria: state.doneCriteria,
-      doneActions: state.doneActions,
-      projectStatus: state.projectStatus,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -367,10 +358,17 @@ export function Dashboard({
               />
               <Button
                 onClick={() => {
-                  const ok = importState(importText);
-                  if (ok) {
+                  const result = importState(importText);
+                  if (result.ok) {
                     setImportOpen(false);
                     setImportText("");
+                    toast({ title: "Progress imported" });
+                  } else {
+                    toast({
+                      variant: "destructive",
+                      title: "Import failed — nothing was changed",
+                      description: result.error,
+                    });
                   }
                 }}
               >

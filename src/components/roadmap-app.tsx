@@ -10,12 +10,17 @@ import { ResourcesView } from "@/components/resources-view";
 import { JobView } from "@/components/job-view";
 import { ProgressRing } from "@/components/shared";
 import { useProgress } from "@/lib/store";
-import { WEEKS, TOTAL_HOURS } from "@/lib/plan-data";
+import {
+  WEEKS,
+  TOTAL_HOURS,
+  PLAN_START,
+  PLAN_END,
+  PLAN_WEEKS,
+  currentWeek,
+  daysUntilStart,
+} from "@/lib/plan-data";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const PLAN_START = new Date(2026, 11, 7);
-const PLAN_END = new Date(2027, 6, 18);
 
 const subscribeNoop = () => () => {};
 
@@ -74,13 +79,13 @@ export function RoadmapApp() {
   const pct = Math.round((weeksDone / WEEKS.length) * 100);
 
   const beforeStart = now ? now.getTime() < PLAN_START.getTime() : true;
-  const daysToStart = now
-    ? Math.max(0, Math.ceil((PLAN_START.getTime() - now.getTime()) / 86400000))
-    : 0;
-  const running = now && now.getTime() >= PLAN_START.getTime() && now.getTime() <= PLAN_END.getTime();
-  const currentWk = running
-    ? Math.min(32, Math.floor((now!.getTime() - PLAN_START.getTime()) / (7 * 86400000)) + 1)
-    : null;
+  const daysToStart = now ? daysUntilStart(now) : 0;
+  // PLAN_END is the last day (midnight); the plan runs until that day is over.
+  const running =
+    now !== null &&
+    now.getTime() >= PLAN_START.getTime() &&
+    now.getTime() < PLAN_END.getTime() + 86_400_000;
+  const currentWk = running ? currentWeek(now) : null;
 
   if (!mounted) {
     return (
@@ -114,7 +119,7 @@ export function RoadmapApp() {
             <div className="ml-auto flex items-center gap-3">
               <span className="hidden rounded-full border border-muted bg-muted px-3 py-1 text-xs text-muted-foreground sm:inline-block">
                 {running
-                  ? `Week ${currentWk} of 32`
+                  ? `Week ${currentWk} of ${PLAN_WEEKS}`
                   : beforeStart
                     ? `Starts in ${daysToStart} days`
                     : "Program finished — keep shipping"}

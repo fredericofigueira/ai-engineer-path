@@ -1,5 +1,5 @@
 // ─── AI × Data Engineer Interactive Roadmap — content data ──────────────────
-// All external URLs verified live on 2026-11-27 (see /scripts/check_links.py).
+// All external URLs verified live on 2026-11-27 — re-check with `npm run check-links`.
 
 export type Kind =
   | "video"
@@ -47,29 +47,40 @@ export interface Week {
   milestone?: string;
 }
 
-const slug = (t: string) =>
-  t
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-
+// `id` is the key saved progress is stored under. It is fixed on purpose:
+// editing a title must never reset someone's ticks. Never change an existing id;
+// new resources just need an id that is unique (checked at the bottom of this file).
 const r = (
+  id: string,
   kind: Kind,
   cost: Cost,
   title: string,
   source: string,
   url?: string,
   note?: string,
-): Resource => ({ id: slug(title), kind, cost, title, source, url, note });
+): Resource => ({ id, kind, cost, title, source, url, note });
 
 export const PLAN_START = new Date(2026, 11, 7); // Mon 7 Dec 2026
+export const PLAN_WEEKS = 32;
 
 export const WEEK_START = (n: number) => {
   const d = new Date(PLAN_START);
   d.setDate(d.getDate() + (n - 1) * 7);
   return d;
 };
+
+/** Last day of the plan (Sun 18 Jul 2027). */
+export const PLAN_END = (() => {
+  const d = WEEK_START(PLAN_WEEKS + 1);
+  d.setDate(d.getDate() - 1);
+  return d;
+})();
+
+const DAY_MS = 86_400_000;
+
+/** Whole days from `now` until the plan starts (0 once it has started). */
+export const daysUntilStart = (now: Date) =>
+  Math.max(0, Math.ceil((PLAN_START.getTime() - now.getTime()) / DAY_MS));
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
@@ -83,7 +94,7 @@ export const weekDates = (n: number) => {
 
 export const currentWeek = (now: Date) => {
   const ms = now.getTime() - PLAN_START.getTime();
-  return Math.max(1, Math.min(32, Math.floor(ms / (7 * 86400_000)) + 1));
+  return Math.max(1, Math.min(PLAN_WEEKS, Math.floor(ms / (7 * DAY_MS)) + 1));
 };
 
 export const PHASES: Phase[] = [
@@ -156,11 +167,11 @@ export const WEEKS: Week[] = [
       "GitHub profile + project repo scaffold",
     ],
     resources: [
-      r("book", "free", "Python for Data Analysis (3rd ed.)", "Wes McKinney — free to read online", "https://wesmckinney.com/book/", "Chapters 1–5 this week; the pandas bible, legally free."),
-      r("tool", "free", "uv — the fast Python package manager", "Astral docs", "https://docs.astral.sh/uv/", "Replaces pip/venv/pyenv in one tool. 10 min to learn, hours saved."),
-      r("post", "free", "Real Python tutorials", "realpython.com", "https://realpython.com/", "Search any Python topic — best free written guides for working devs."),
-      r("tool", "free", "GitHub Skills", "github.com", "https://skills.github.com/", "Interactive Git/GitHub courses if your branching habits are rusty."),
-      r("tool", "free", "Kaggle Learn", "Kaggle", "https://www.kaggle.com/learn", "Free micro-courses; skim Python / Advanced Python if needed."),
+      r("python-for-data-analysis-3rd-ed", "book", "free", "Python for Data Analysis (3rd ed.)", "Wes McKinney — free to read online", "https://wesmckinney.com/book/", "Chapters 1–5 this week; the pandas bible, legally free."),
+      r("uv-the-fast-python-package-manager", "tool", "free", "uv — the fast Python package manager", "Astral docs", "https://docs.astral.sh/uv/", "Replaces pip/venv/pyenv in one tool. 10 min to learn, hours saved."),
+      r("real-python-tutorials", "post", "free", "Real Python tutorials", "realpython.com", "https://realpython.com/", "Search any Python topic — best free written guides for working devs."),
+      r("github-skills", "tool", "free", "GitHub Skills", "github.com", "https://skills.github.com/", "Interactive Git/GitHub courses if your branching habits are rusty."),
+      r("kaggle-learn", "tool", "free", "Kaggle Learn", "Kaggle", "https://www.kaggle.com/learn", "Free micro-courses; skim Python / Advanced Python if needed."),
     ],
     milestone: "Machine set up · GitHub profile & project repo live",
   },
@@ -177,11 +188,11 @@ export const WEEKS: Week[] = [
       "50+ SQL exercises logged",
     ],
     resources: [
-      r("video", "free", "Docker in 100 Seconds", "Fireship · YouTube", "https://www.youtube.com/watch?v=Gjnup-PuquQ", "Zero-fluff mental model of images vs containers."),
-      r("docs", "free", "Docker Get Started (Parts 1–3)", "docker.com", "https://docs.docker.com/get-started/", "Do the workshop parts hands-on, not just reading."),
-      r("practice", "free", "SQLBolt", "sqlbolt.com", "https://sqlbolt.com", "Lessons 1–12 — interactive, 2–3 h total."),
-      r("practice", "free", "PG Exercises", "pgexercises.com", "https://pgexercises.com", "The best free drill for window functions & CTEs. Keep the repo of answers."),
-      r("course", "free", "SQL Tutorial (Basic → Intermediate)", "Mode Analytics", "https://mode.com/sql-tutorial/", "Bookmark the window-function chapter for Week 3."),
+      r("docker-in-100-seconds", "video", "free", "Docker in 100 Seconds", "Fireship · YouTube", "https://www.youtube.com/watch?v=Gjnup-PuquQ", "Zero-fluff mental model of images vs containers."),
+      r("docker-get-started-parts-1-3", "docs", "free", "Docker Get Started (Parts 1–3)", "docker.com", "https://docs.docker.com/get-started/", "Do the workshop parts hands-on, not just reading."),
+      r("sqlbolt", "practice", "free", "SQLBolt", "sqlbolt.com", "https://sqlbolt.com", "Lessons 1–12 — interactive, 2–3 h total."),
+      r("pg-exercises", "practice", "free", "PG Exercises", "pgexercises.com", "https://pgexercises.com", "The best free drill for window functions & CTEs. Keep the repo of answers."),
+      r("sql-tutorial-basic-intermediate", "course", "free", "SQL Tutorial (Basic → Intermediate)", "Mode Analytics", "https://mode.com/sql-tutorial/", "Bookmark the window-function chapter for Week 3."),
     ],
     milestone: "Script containerized · 50 SQL exercises done",
   },
@@ -201,11 +212,11 @@ export const WEEKS: Week[] = [
       "Indexing & EXPLAIN basics",
     ],
     resources: [
-      r("book", "paid", "The Data Warehouse Toolkit (3rd ed.)", "Ralph Kimball", "https://www.kimballgroup.com", "Reference book (paid) — read the dimensional-modeling chapters only; kimballgroup.com hosts free technique articles."),
-      r("course", "free", "SQL Tutorial: window functions chapter", "Mode Analytics", "https://mode.com/sql-tutorial/", "Ranking, lag/lead, running totals — the DE interview staples."),
-      r("docs", "free", "PostgreSQL Tutorial", "postgresql.org", "https://www.postgresql.org/docs/current/tutorial.html", "Official tutorial — do it against your local instance."),
-      r("practice", "free", "PG Exercises (finish)", "pgexercises.com", "https://pgexercises.com", "Target: complete every exercise this week."),
-      r("repo", "free", "The Data Engineering Cookbook", "Andreas Kretz · GitHub", "https://github.com/andkret/Cookbook", "Skim the tech-map chapters — gives you the whole DE landscape in 2 h."),
+      r("the-data-warehouse-toolkit-3rd-ed", "book", "paid", "The Data Warehouse Toolkit (3rd ed.)", "Ralph Kimball", "https://www.kimballgroup.com", "Reference book (paid) — read the dimensional-modeling chapters only; kimballgroup.com hosts free technique articles."),
+      r("sql-tutorial-window-functions-chapter", "course", "free", "SQL Tutorial: window functions chapter", "Mode Analytics", "https://mode.com/sql-tutorial/", "Ranking, lag/lead, running totals — the DE interview staples."),
+      r("postgresql-tutorial", "docs", "free", "PostgreSQL Tutorial", "postgresql.org", "https://www.postgresql.org/docs/current/tutorial.html", "Official tutorial — do it against your local instance."),
+      r("pg-exercises-finish", "practice", "free", "PG Exercises (finish)", "pgexercises.com", "https://pgexercises.com", "Target: complete every exercise this week."),
+      r("the-data-engineering-cookbook", "repo", "free", "The Data Engineering Cookbook", "Andreas Kretz · GitHub", "https://github.com/andkret/Cookbook", "Skim the tech-map chapters — gives you the whole DE landscape in 2 h."),
     ],
   },
   {
@@ -221,11 +232,11 @@ export const WEEKS: Week[] = [
       "DuckDB for local analytics",
     ],
     resources: [
-      r("docs", "free", "Polars User Guide", "polars docs", "https://docs.pola.rs", "The modern DataFrame — faster and easier to reason about than pandas."),
-      r("book", "free", "Python for Data Analysis — ch. 5–8", "Wes McKinney", "https://wesmckinney.com/book/", "pandas internals + wrangling patterns."),
-      r("docs", "free", "DuckDB — Getting Started", "duckdb.org", "https://duckdb.org", "SQL analytics over Parquet/CSV straight from disk — a small-pipeline superpower."),
-      r("tool", "free", "SQLAlchemy 2.0 docs", "sqlalchemy.org", "https://docs.sqlalchemy.org", "Skim the ORM-free core: Engine, connections, transactions."),
-      r("post", "free", "Modern Polars (pandas → Polars)", "duckdb.dev blog / polars guide", "https://docs.pola.rs/user-guide/migration/", "Migration guide: pandas patterns translated to Polars."),
+      r("polars-user-guide", "docs", "free", "Polars User Guide", "polars docs", "https://docs.pola.rs", "The modern DataFrame — faster and easier to reason about than pandas."),
+      r("python-for-data-analysis-ch-5-8", "book", "free", "Python for Data Analysis — ch. 5–8", "Wes McKinney", "https://wesmckinney.com/book/", "pandas internals + wrangling patterns."),
+      r("duckdb-getting-started", "docs", "free", "DuckDB — Getting Started", "duckdb.org", "https://duckdb.org", "SQL analytics over Parquet/CSV straight from disk — a small-pipeline superpower."),
+      r("sqlalchemy-2-0-docs", "tool", "free", "SQLAlchemy 2.0 docs", "sqlalchemy.org", "https://docs.sqlalchemy.org", "Skim the ORM-free core: Engine, connections, transactions."),
+      r("modern-polars-pandas-polars", "post", "free", "Modern Polars (pandas → Polars)", "duckdb.dev blog / polars guide", "https://docs.pola.rs/user-guide/migration/", "Migration guide: pandas patterns translated to Polars."),
     ],
   },
   {
@@ -242,11 +253,11 @@ export const WEEKS: Week[] = [
       "src layout, pre-commit, ruff",
     ],
     resources: [
-      r("docs", "free", "Pydantic docs — Settings & validation", "pydantic.dev", "https://docs.pydantic.dev", "Settings management + schema validation you'll reuse in every project."),
-      r("docs", "free", "pytest — Effective testing", "pytest docs", "https://docs.pytest.org", "Focus: fixtures, parametrize, monkeypatch."),
-      r("tool", "free", "Ruff — linter & formatter", "Astral docs", "https://docs.astral.sh/ruff/", "One tool replacing flake8/black/isort — wire it into pre-commit."),
-      r("tool", "free", "pre-commit framework", "pre-commit.com", "https://pre-commit.com", "Enforce style before commits — recruiters do read the repo."),
-      r("post", "free", "Real Python — testing guides", "realpython.com", "https://realpython.com/", "Search 'pytest' and 'mocking' for worked examples."),
+      r("pydantic-docs-settings-validation", "docs", "free", "Pydantic docs — Settings & validation", "pydantic.dev", "https://docs.pydantic.dev", "Settings management + schema validation you'll reuse in every project."),
+      r("pytest-effective-testing", "docs", "free", "pytest — Effective testing", "pytest docs", "https://docs.pytest.org", "Focus: fixtures, parametrize, monkeypatch."),
+      r("ruff-linter-formatter", "tool", "free", "Ruff — linter & formatter", "Astral docs", "https://docs.astral.sh/ruff/", "One tool replacing flake8/black/isort — wire it into pre-commit."),
+      r("pre-commit-framework", "tool", "free", "pre-commit framework", "pre-commit.com", "https://pre-commit.com", "Enforce style before commits — recruiters do read the repo."),
+      r("real-python-testing-guides", "post", "free", "Real Python — testing guides", "realpython.com", "https://realpython.com/", "Search 'pytest' and 'mocking' for worked examples."),
     ],
     milestone: "Reusable pipeline template repo with tests + CI lint",
   },
@@ -263,10 +274,10 @@ export const WEEKS: Week[] = [
       "XCom & passing state",
     ],
     resources: [
-      r("video", "free", "Apache Airflow — hands-on playlists", "Marc Lamberti · YouTube", "https://www.youtube.com/@MarcLamberti", "The most-recommended free Airflow content; watch the fundamentals series."),
-      r("docs", "free", "Airflow Core Concepts + Get Started", "airflow.apache.org", "https://airflow.apache.org/docs/", "Run the official tutorial DAG locally (docker-compose)."),
-      r("book", "paid", "Data Pipelines with Apache Airflow", "Bas Harenslak & Julian de Ruiter — Manning", "https://www.manning.com/books/data-pipelines-with-apache-airflow", "Reference (paid) — ch. 1–8 cover everything Week 6–8 needs."),
-      r("course", "free", "Data Engineering Zoomcamp — orchestration week", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/data-engineering-zoomcamp", "Full free DE course w/ videos; use the Airflow module as guided lab."),
+      r("apache-airflow-hands-on-playlists", "video", "free", "Apache Airflow — hands-on playlists", "Marc Lamberti · YouTube", "https://www.youtube.com/@MarcLamberti", "The most-recommended free Airflow content; watch the fundamentals series."),
+      r("airflow-core-concepts-get-started", "docs", "free", "Airflow Core Concepts + Get Started", "airflow.apache.org", "https://airflow.apache.org/docs/", "Run the official tutorial DAG locally (docker-compose)."),
+      r("data-pipelines-with-apache-airflow", "book", "paid", "Data Pipelines with Apache Airflow", "Bas Harenslak & Julian de Ruiter — Manning", "https://www.manning.com/books/data-pipelines-with-apache-airflow", "Reference (paid) — ch. 1–8 cover everything Week 6–8 needs."),
+      r("data-engineering-zoomcamp-orchestration-week", "course", "free", "Data Engineering Zoomcamp — orchestration week", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/data-engineering-zoomcamp", "Full free DE course w/ videos; use the Airflow module as guided lab."),
     ],
   },
   {
@@ -282,10 +293,10 @@ export const WEEKS: Week[] = [
       "Freshness & row-count monitors",
     ],
     resources: [
-      r("course", "free", "dbt Fundamentals", "dbt Learn", "https://learn.getdbt.com", "Official free course — finish it and take the badge."),
-      r("docs", "free", "dbt docs — models & tests", "getdbt.com", "https://docs.getdbt.com", "The jaffle-shop example is your Week 8 starting point."),
-      r("docs", "free", "Great Expectations — quickstart", "greatexpectations.io", "https://docs.greatexpectations.io", "Understand expectations vs dbt tests; know when to use each."),
-      r("video", "free", "dbt + DuckDB local project walkthroughs", "DataTalks.Club · YouTube", "https://www.youtube.com/@DataTalksClub", "Zoomcamp sessions on dbt — watch at 1.5× while your environment is open."),
+      r("dbt-fundamentals", "course", "free", "dbt Fundamentals", "dbt Learn", "https://learn.getdbt.com", "Official free course — finish it and take the badge."),
+      r("dbt-docs-models-tests", "docs", "free", "dbt docs — models & tests", "getdbt.com", "https://docs.getdbt.com", "The jaffle-shop example is your Week 8 starting point."),
+      r("great-expectations-quickstart", "docs", "free", "Great Expectations — quickstart", "greatexpectations.io", "https://docs.greatexpectations.io", "Understand expectations vs dbt tests; know when to use each."),
+      r("dbt-duckdb-local-project-walkthroughs", "video", "free", "dbt + DuckDB local project walkthroughs", "DataTalks.Club · YouTube", "https://www.youtube.com/@DataTalksClub", "Zoomcamp sessions on dbt — watch at 1.5× while your environment is open."),
     ],
   },
   {
@@ -303,9 +314,9 @@ export const WEEKS: Week[] = [
     ],
     project: "p1",
     resources: [
-      r("repo", "free", "DE Zoomcamp — student project gallery", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/data-engineering-zoomcamp", "Browse past cohort projects to calibrate scope (yours can be smaller)."),
-      r("course", "free", "Kafka 101 (streaming preview)", "Confluent Developer", "https://developer.confluent.io", "Free courses — do lesson 1 only, to know what batch vs streaming means."),
-      r("docs", "free", "Airflow Best Practices", "airflow.apache.org", "https://airflow.apache.org/docs/", "Apply the idempotency & retry patterns from the docs."),
+      r("de-zoomcamp-student-project-gallery", "repo", "free", "DE Zoomcamp — student project gallery", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/data-engineering-zoomcamp", "Browse past cohort projects to calibrate scope (yours can be smaller)."),
+      r("kafka-101-streaming-preview", "course", "free", "Kafka 101 (streaming preview)", "Confluent Developer", "https://developer.confluent.io", "Free courses — do lesson 1 only, to know what batch vs streaming means."),
+      r("airflow-best-practices", "docs", "free", "Airflow Best Practices", "airflow.apache.org", "https://airflow.apache.org/docs/", "Apply the idempotency & retry patterns from the docs."),
     ],
     milestone: "PROJECT 1 shipped — ELT pipeline",
   },
@@ -324,10 +335,10 @@ export const WEEKS: Week[] = [
       "Choosing the smallest sufficient model",
     ],
     resources: [
-      r("course", "freemium", "Machine Learning Specialization", "Andrew Ng · Coursera", "https://www.coursera.org/specializations/machine-learning-introduction", "Free to audit (paid certificate optional). Course 1 suffices for theory."),
-      r("course", "free", "ML Crash Course", "Google Developers", "https://developers.google.com/machine-learning/crash-course", "Self-paced, refreshers + interactive exercises — great for a JS dev new to ML."),
-      r("post", "free", "MLU-Explain — visual explainers", "Google · mlu-explain.github.io", "https://mlu-explain.github.io", "Beautiful interactive posts: ROC, bias-variance, cross-validation."),
-      r("docs", "free", "scikit-learn User Guide — model selection", "scikit-learn.org", "https://scikit-learn.org/stable/user_guide.html", "Read model_selection + metrics sections with a notebook open."),
+      r("machine-learning-specialization", "course", "freemium", "Machine Learning Specialization", "Andrew Ng · Coursera", "https://www.coursera.org/specializations/machine-learning-introduction", "Free to audit (paid certificate optional). Course 1 suffices for theory."),
+      r("ml-crash-course", "course", "free", "ML Crash Course", "Google Developers", "https://developers.google.com/machine-learning/crash-course", "Self-paced, refreshers + interactive exercises — great for a JS dev new to ML."),
+      r("mlu-explain-visual-explainers", "post", "free", "MLU-Explain — visual explainers", "Google · mlu-explain.github.io", "https://mlu-explain.github.io", "Beautiful interactive posts: ROC, bias-variance, cross-validation."),
+      r("scikit-learn-user-guide-model-selection", "docs", "free", "scikit-learn User Guide — model selection", "scikit-learn.org", "https://scikit-learn.org/stable/user_guide.html", "Read model_selection + metrics sections with a notebook open."),
     ],
   },
   {
@@ -343,10 +354,10 @@ export const WEEKS: Week[] = [
       "Feature preprocessing done right",
     ],
     resources: [
-      r("course", "free", "Kaggle Learn — Intro & Intermediate ML", "Kaggle", "https://www.kaggle.com/learn", "Two 3-hour micro-courses; do them on real datasets."),
-      r("video", "free", "StatQuest — ML fundamentals playlist", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "The clearest free explanations of every model you'll meet."),
-      r("book", "paid", "Hands-On ML (3rd ed.) + free notebooks", "Aurélien Géron — O'Reilly", "https://github.com/ageron/handson-ml3", "Book is paid; all notebooks are free — ch. 1–2 are this week."),
-      r("repo", "free", "handson-ml3 notebooks", "ageron · GitHub", "https://github.com/ageron/handson-ml3", "Run the end-to-end housing notebook instead of reading the chapter passively."),
+      r("kaggle-learn-intro-intermediate-ml", "course", "free", "Kaggle Learn — Intro & Intermediate ML", "Kaggle", "https://www.kaggle.com/learn", "Two 3-hour micro-courses; do them on real datasets."),
+      r("statquest-ml-fundamentals-playlist", "video", "free", "StatQuest — ML fundamentals playlist", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "The clearest free explanations of every model you'll meet."),
+      r("hands-on-ml-3rd-ed-free-notebooks", "book", "paid", "Hands-On ML (3rd ed.) + free notebooks", "Aurélien Géron — O'Reilly", "https://github.com/ageron/handson-ml3", "Book is paid; all notebooks are free — ch. 1–2 are this week."),
+      r("handson-ml3-notebooks", "repo", "free", "handson-ml3 notebooks", "ageron · GitHub", "https://github.com/ageron/handson-ml3", "Run the end-to-end housing notebook instead of reading the chapter passively."),
     ],
   },
   {
@@ -362,10 +373,10 @@ export const WEEKS: Week[] = [
       "SHAP values for explanations",
     ],
     resources: [
-      r("video", "free", "StatQuest — XGBoost series", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "Part 1 + Part 2 give real intuition for boosting."),
-      r("docs", "free", "XGBoost — parameter tuning notes", "xgboost docs", "https://xgboost.readthedocs.io", "Apply early stopping + the recommended tuning order."),
-      r("docs", "free", "SHAP — explainers", "shap docs", "https://shap.readthedocs.io", "TreeExplainer + summary plots; hiring managers love explainability."),
-      r("course", "free", "Kaggle Learn — Feature Engineering", "Kaggle", "https://www.kaggle.com/learn", "Mutual information, target encoding, clipping — practical wins."),
+      r("statquest-xgboost-series", "video", "free", "StatQuest — XGBoost series", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "Part 1 + Part 2 give real intuition for boosting."),
+      r("xgboost-parameter-tuning-notes", "docs", "free", "XGBoost — parameter tuning notes", "xgboost docs", "https://xgboost.readthedocs.io", "Apply early stopping + the recommended tuning order."),
+      r("shap-explainers", "docs", "free", "SHAP — explainers", "shap docs", "https://shap.readthedocs.io", "TreeExplainer + summary plots; hiring managers love explainability."),
+      r("kaggle-learn-feature-engineering", "course", "free", "Kaggle Learn — Feature Engineering", "Kaggle", "https://www.kaggle.com/learn", "Mutual information, target encoding, clipping — practical wins."),
     ],
   },
   {
@@ -381,10 +392,10 @@ export const WEEKS: Week[] = [
       "Chart choices that survive review",
     ],
     resources: [
-      r("video", "free", "StatQuest — PCA step-by-step", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "Search 'PCA' and 'clustering' on the channel."),
-      r("docs", "free", "scikit-learn — clustering guide", "scikit-learn.org", "https://scikit-learn.org/stable/user_guide.html", "The clustering user-guide page compares algorithms with plots."),
-      r("course", "free", "Kaggle Learn — Data Visualization", "Kaggle", "https://www.kaggle.com/learn", "Free micro-course on distributions & relationships."),
-      r("book", "free", "Python for Data Analysis — EDA chapters", "Wes McKinney", "https://wesmckinney.com/book/", "Ch. 9 plotting & aggregation patterns."),
+      r("statquest-pca-step-by-step", "video", "free", "StatQuest — PCA step-by-step", "Josh Starmer · YouTube", "https://www.youtube.com/@statquest", "Search 'PCA' and 'clustering' on the channel."),
+      r("scikit-learn-clustering-guide", "docs", "free", "scikit-learn — clustering guide", "scikit-learn.org", "https://scikit-learn.org/stable/user_guide.html", "The clustering user-guide page compares algorithms with plots."),
+      r("kaggle-learn-data-visualization", "course", "free", "Kaggle Learn — Data Visualization", "Kaggle", "https://www.kaggle.com/learn", "Free micro-course on distributions & relationships."),
+      r("python-for-data-analysis-eda-chapters", "book", "free", "Python for Data Analysis — EDA chapters", "Wes McKinney", "https://wesmckinney.com/book/", "Ch. 9 plotting & aggregation patterns."),
     ],
   },
   {
@@ -400,10 +411,10 @@ export const WEEKS: Week[] = [
       "Logging & healthchecks",
     ],
     resources: [
-      r("docs", "free", "MLflow — Quickstart + Tracking", "mlflow.org", "https://mlflow.org", "Run the UI locally; log params/metrics for every Week-11 model."),
-      r("docs", "free", "FastAPI — Tutorial (User Guide)", "fastapi.tiangolo.com", "https://fastapi.tiangolo.com", "The best-written framework docs anywhere; do it hands-on."),
-      r("course", "free", "Made With ML — design & serve lessons", "Goku Mohandas", "https://madewithml.com", "Free, production-minded ML course — skim design/serve lessons now, revisit in P4."),
-      r("post", "free", "Chip Huyen — ML systems design posts", "huyenchip.com", "https://huyenchip.com", "Read one post on model serving/training loops; her thinking frames interviews."),
+      r("mlflow-quickstart-tracking", "docs", "free", "MLflow — Quickstart + Tracking", "mlflow.org", "https://mlflow.org", "Run the UI locally; log params/metrics for every Week-11 model."),
+      r("fastapi-tutorial-user-guide", "docs", "free", "FastAPI — Tutorial (User Guide)", "fastapi.tiangolo.com", "https://fastapi.tiangolo.com", "The best-written framework docs anywhere; do it hands-on."),
+      r("made-with-ml-design-serve-lessons", "course", "free", "Made With ML — design & serve lessons", "Goku Mohandas", "https://madewithml.com", "Free, production-minded ML course — skim design/serve lessons now, revisit in P4."),
+      r("chip-huyen-ml-systems-design-posts", "post", "free", "Chip Huyen — ML systems design posts", "huyenchip.com", "https://huyenchip.com", "Read one post on model serving/training loops; her thinking frames interviews."),
     ],
   },
   {
@@ -420,9 +431,9 @@ export const WEEKS: Week[] = [
     ],
     project: "p2",
     resources: [
-      r("repo", "free", "handson-ml3 — end-to-end project reference", "ageron · GitHub", "https://github.com/ageron/handson-ml3", "Compare your pipeline structure against his notebooks."),
-      r("course", "free", "Made With ML — MLOps lessons preview", "Goku Mohandas", "https://madewithml.com", "Testing & serving lessons map 1:1 to this project's checklist."),
-      r("docs", "free", "MLflow — Models & serving", "mlflow.org", "https://mlflow.org", "Log the registry transition: staging → production."),
+      r("handson-ml3-end-to-end-project-reference", "repo", "free", "handson-ml3 — end-to-end project reference", "ageron · GitHub", "https://github.com/ageron/handson-ml3", "Compare your pipeline structure against his notebooks."),
+      r("made-with-ml-mlops-lessons-preview", "course", "free", "Made With ML — MLOps lessons preview", "Goku Mohandas", "https://madewithml.com", "Testing & serving lessons map 1:1 to this project's checklist."),
+      r("mlflow-models-serving", "docs", "free", "MLflow — Models & serving", "mlflow.org", "https://mlflow.org", "Log the registry transition: staging → production."),
     ],
     milestone: "PROJECT 2 shipped — ML model API",
   },
@@ -441,11 +452,11 @@ export const WEEKS: Week[] = [
       "Context windows & limits",
     ],
     resources: [
-      r("video", "free", "Intro to Large Language Models", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=zjkBMFhNj_g", "1-hour talk — the single best orientation to LLMs."),
-      r("video", "free", "Transformers, the tech behind LLMs (Ch. 5)", "3Blue1Brown · YouTube", "https://www.youtube.com/watch?v=wjZofJX0v4M", "Visual attention intuition; follow with the Chapter 6 lesson below."),
-      r("post", "free", "Attention in transformers, step-by-step (Ch. 6)", "3Blue1Brown lesson page", "https://www.3blue1brown.com/lessons/attention", "Interactive written version of the attention video."),
-      r("post", "free", "The Illustrated Transformer", "Jay Alammar", "https://jalammar.github.io/illustrated-transformer/", "The classic annotated-diagrams post; read after the videos."),
-      r("course", "free", "LLM Course — chapters 1–3", "Hugging Face", "https://huggingface.co/learn/llm-course/chapter1/1", "Tokenizers & models hands-on with the HF stack."),
+      r("intro-to-large-language-models", "video", "free", "Intro to Large Language Models", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=zjkBMFhNj_g", "1-hour talk — the single best orientation to LLMs."),
+      r("transformers-the-tech-behind-llms-ch-5", "video", "free", "Transformers, the tech behind LLMs (Ch. 5)", "3Blue1Brown · YouTube", "https://www.youtube.com/watch?v=wjZofJX0v4M", "Visual attention intuition; follow with the Chapter 6 lesson below."),
+      r("attention-in-transformers-step-by-step-ch-6", "post", "free", "Attention in transformers, step-by-step (Ch. 6)", "3Blue1Brown lesson page", "https://www.3blue1brown.com/lessons/attention", "Interactive written version of the attention video."),
+      r("the-illustrated-transformer", "post", "free", "The Illustrated Transformer", "Jay Alammar", "https://jalammar.github.io/illustrated-transformer/", "The classic annotated-diagrams post; read after the videos."),
+      r("llm-course-chapters-1-3", "course", "free", "LLM Course — chapters 1–3", "Hugging Face", "https://huggingface.co/learn/llm-course/chapter1/1", "Tokenizers & models hands-on with the HF stack."),
     ],
   },
   {
@@ -461,12 +472,12 @@ export const WEEKS: Week[] = [
       "What 'pretraining data' really is",
     ],
     resources: [
-      r("video", "free", "Let's build GPT: from scratch, in code, spelled out", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=kCc8FmEb1nY", "Type along — you will actually train a small GPT."),
-      r("repo", "free", "nn-zero-to-hero (code + exercises)", "karpathy · GitHub", "https://github.com/karpathy/nn-zero-to-hero", "Repo for the video series with exercise notebooks."),
-      r("video", "free", "Deep Dive into LLMs like ChatGPT", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=7xTGNNLPyMI", "2025 follow-up: data, pretraining, RLHF, hallucinations — 3.5 h well spent."),
-      r("book", "paid", "Build a Large Language Model (From Scratch)", "Sebastian Raschka — Manning", "https://www.manning.com/books/build-a-large-language-model-from-scratch", "Book is paid; the full code is free — go as deep as time allows."),
-      r("repo", "free", "LLMs-from-scratch (free code repo)", "rasbt · GitHub", "https://github.com/rasbt/LLMs-from-scratch", "Chapter notebooks, quizzes, solutions — a free course in itself."),
-      r("post", "free", "The Illustrated Word2Vec", "Jay Alammar", "https://jalammar.github.io/illustrated-word2vec/", "Classical embeddings before contextual ones — closes the loop."),
+      r("let-s-build-gpt-from-scratch-in-code-spelled-out", "video", "free", "Let's build GPT: from scratch, in code, spelled out", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=kCc8FmEb1nY", "Type along — you will actually train a small GPT."),
+      r("nn-zero-to-hero-code-exercises", "repo", "free", "nn-zero-to-hero (code + exercises)", "karpathy · GitHub", "https://github.com/karpathy/nn-zero-to-hero", "Repo for the video series with exercise notebooks."),
+      r("deep-dive-into-llms-like-chatgpt", "video", "free", "Deep Dive into LLMs like ChatGPT", "Andrej Karpathy · YouTube", "https://www.youtube.com/watch?v=7xTGNNLPyMI", "2025 follow-up: data, pretraining, RLHF, hallucinations — 3.5 h well spent."),
+      r("build-a-large-language-model-from-scratch", "book", "paid", "Build a Large Language Model (From Scratch)", "Sebastian Raschka — Manning", "https://www.manning.com/books/build-a-large-language-model-from-scratch", "Book is paid; the full code is free — go as deep as time allows."),
+      r("llms-from-scratch-free-code-repo", "repo", "free", "LLMs-from-scratch (free code repo)", "rasbt · GitHub", "https://github.com/rasbt/LLMs-from-scratch", "Chapter notebooks, quizzes, solutions — a free course in itself."),
+      r("the-illustrated-word2vec", "post", "free", "The Illustrated Word2Vec", "Jay Alammar", "https://jalammar.github.io/illustrated-word2vec/", "Classical embeddings before contextual ones — closes the loop."),
     ],
   },
   {
@@ -482,11 +493,11 @@ export const WEEKS: Week[] = [
       "Streaming, cost & latency knobs",
     ],
     resources: [
-      r("repo", "free", "OpenAI Cookbook", "openai · GitHub", "https://github.com/openai/openai-cookbook", "Recipes for structured outputs, embeddings, streaming — copy-adapt freely."),
-      r("repo", "free", "Prompt Engineering Interactive Tutorial", "Anthropic · GitHub", "https://github.com/anthropics/prompt-eng-interactive-tutorial", "9-part hands-on tutorial; the best free prompt course for engineers."),
-      r("docs", "free", "Prompt Engineering Guide", "promptingguide.ai", "https://www.promptingguide.ai", "Comprehensive catalog: CoT, ReAct, RAG prompts — skim, keep as reference."),
-      r("docs", "free", "Anthropic docs — prompts & tool use", "docs.anthropic.com", "https://docs.anthropic.com", "Model-agnostic patterns; the tool-use guide is excellent."),
-      r("course", "free", "DLAI Short Courses", "DeepLearning.AI", "https://www.deeplearning.ai/short-courses/", "Free 1-hour courses: 'ChatGPT Prompt Engineering for Developers' + 'Building Systems'."),
+      r("openai-cookbook", "repo", "free", "OpenAI Cookbook", "openai · GitHub", "https://github.com/openai/openai-cookbook", "Recipes for structured outputs, embeddings, streaming — copy-adapt freely."),
+      r("prompt-engineering-interactive-tutorial", "repo", "free", "Prompt Engineering Interactive Tutorial", "Anthropic · GitHub", "https://github.com/anthropics/prompt-eng-interactive-tutorial", "9-part hands-on tutorial; the best free prompt course for engineers."),
+      r("prompt-engineering-guide", "docs", "free", "Prompt Engineering Guide", "promptingguide.ai", "https://www.promptingguide.ai", "Comprehensive catalog: CoT, ReAct, RAG prompts — skim, keep as reference."),
+      r("anthropic-docs-prompts-tool-use", "docs", "free", "Anthropic docs — prompts & tool use", "docs.anthropic.com", "https://docs.anthropic.com", "Model-agnostic patterns; the tool-use guide is excellent."),
+      r("dlai-short-courses", "course", "free", "DLAI Short Courses", "DeepLearning.AI", "https://www.deeplearning.ai/short-courses/", "Free 1-hour courses: 'ChatGPT Prompt Engineering for Developers' + 'Building Systems'."),
     ],
   },
   {
@@ -502,11 +513,11 @@ export const WEEKS: Week[] = [
       "Grounding answers with citations",
     ],
     resources: [
-      r("video", "free", "RAG From Scratch — full series", "LangChain · YouTube", "https://www.youtube.com/playlist?list=PLfaIDFHEuae-smDSXoVf9_QQiD9ZI0s7G", "24 short videos building retrieval step by step."),
-      r("repo", "free", "rag-from-scratch (code)", "langchain-ai · GitHub", "https://github.com/langchain-ai/rag-from-scratch", "Notebooks matching the playlist — this becomes Project 3's skeleton."),
-      r("repo", "free", "pgvector — embeddings in Postgres", "pgvector · GitHub", "https://github.com/pgvector/pgvector", "Your DE skills pay off: vector search inside the Postgres you already run."),
-      r("docs", "free", "Chroma — getting started", "trychroma.com", "https://www.trychroma.com", "The batteries-included local vector DB for fast prototyping."),
-      r("repo", "free", "Hands-On Large Language Models — notebooks", "Alammar & Grootendorst · GitHub", "https://github.com/HandsOnLLM/Hands-On-Large-Language-Models", "Free companion notebooks of the (paid) book — semantic search chapters."),
+      r("rag-from-scratch-full-series", "video", "free", "RAG From Scratch — full series", "LangChain · YouTube", "https://www.youtube.com/playlist?list=PLfaIDFHEuae-smDSXoVf9_QQiD9ZI0s7G", "24 short videos building retrieval step by step."),
+      r("rag-from-scratch-code", "repo", "free", "rag-from-scratch (code)", "langchain-ai · GitHub", "https://github.com/langchain-ai/rag-from-scratch", "Notebooks matching the playlist — this becomes Project 3's skeleton."),
+      r("pgvector-embeddings-in-postgres", "repo", "free", "pgvector — embeddings in Postgres", "pgvector · GitHub", "https://github.com/pgvector/pgvector", "Your DE skills pay off: vector search inside the Postgres you already run."),
+      r("chroma-getting-started", "docs", "free", "Chroma — getting started", "trychroma.com", "https://www.trychroma.com", "The batteries-included local vector DB for fast prototyping."),
+      r("hands-on-large-language-models-notebooks", "repo", "free", "Hands-On Large Language Models — notebooks", "Alammar & Grootendorst · GitHub", "https://github.com/HandsOnLLM/Hands-On-Large-Language-Models", "Free companion notebooks of the (paid) book — semantic search chapters."),
     ],
   },
   {
@@ -522,10 +533,10 @@ export const WEEKS: Week[] = [
       "Evaluating retrieval separately from generation",
     ],
     resources: [
-      r("course", "free", "LLM Zoomcamp", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/llm-zoomcamp", "Free 10-week course — the RAG + eval modules match this fortnight exactly."),
-      r("post", "free", "Patterns for Building LLM Systems for Product", "Eugene Yan", "https://eugeneyan.com/writing/llm-patterns/", "Amazon LLM applied scientist's field guide — patterns + trade-offs."),
-      r("post", "free", "Qdrant articles — hybrid search & filtering", "qdrant.tech", "https://qdrant.tech/articles/", "Practical deep-dives on hybrid retrieval you can port to pgvector."),
-      r("docs", "free", "LlamaIndex — retrieval modules", "llamaindex.ai", "https://docs.llamaindex.ai", "Skim retrievers/rerankers; LlamaIndex names concepts cleanly."),
+      r("llm-zoomcamp", "course", "free", "LLM Zoomcamp", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/llm-zoomcamp", "Free 10-week course — the RAG + eval modules match this fortnight exactly."),
+      r("patterns-for-building-llm-systems-for-product", "post", "free", "Patterns for Building LLM Systems for Product", "Eugene Yan", "https://eugeneyan.com/writing/llm-patterns/", "Amazon LLM applied scientist's field guide — patterns + trade-offs."),
+      r("qdrant-articles-hybrid-search-filtering", "post", "free", "Qdrant articles — hybrid search & filtering", "qdrant.tech", "https://qdrant.tech/articles/", "Practical deep-dives on hybrid retrieval you can port to pgvector."),
+      r("llamaindex-retrieval-modules", "docs", "free", "LlamaIndex — retrieval modules", "llamaindex.ai", "https://docs.llamaindex.ai", "Skim retrievers/rerankers; LlamaIndex names concepts cleanly."),
     ],
   },
   {
@@ -541,11 +552,11 @@ export const WEEKS: Week[] = [
       "Guardrails & refusal paths",
     ],
     resources: [
-      r("post", "free", "Your AI Product Needs Evals", "Hamel Husain", "https://hamel.dev/blog/posts/evals/", "THE evals post — golden sets + error analysis workflow."),
-      r("post", "free", "AI Evals: Everything You Need to Know", "Hamel Husain & Shreya Shankar", "https://hamel.dev/blog/posts/evals-faq/", "2026 mega-FAQ: retrieval, agents, judges — free distillation of their course."),
-      r("docs", "free", "Ragas — RAG evaluation", "ragas docs", "https://docs.ragas.io", "Faithfulness, answer-relevancy, context-precision metrics out of the box."),
-      r("tool", "free", "promptfoo — prompt & RAG test runner", "promptfoo.dev", "https://www.promptfoo.dev", "CLI evals in CI — wire your golden set into GitHub Actions."),
-      r("course", "paid", "AI Evals for Engineers & PMs", "Hamel Husain & Shreya Shankar — Maven", "https://maven.com/parlance-labs/evals", "Paid cohort course; the free posts above cover ~80% of it."),
+      r("your-ai-product-needs-evals", "post", "free", "Your AI Product Needs Evals", "Hamel Husain", "https://hamel.dev/blog/posts/evals/", "THE evals post — golden sets + error analysis workflow."),
+      r("ai-evals-everything-you-need-to-know", "post", "free", "AI Evals: Everything You Need to Know", "Hamel Husain & Shreya Shankar", "https://hamel.dev/blog/posts/evals-faq/", "2026 mega-FAQ: retrieval, agents, judges — free distillation of their course."),
+      r("ragas-rag-evaluation", "docs", "free", "Ragas — RAG evaluation", "ragas docs", "https://docs.ragas.io", "Faithfulness, answer-relevancy, context-precision metrics out of the box."),
+      r("promptfoo-prompt-rag-test-runner", "tool", "free", "promptfoo — prompt & RAG test runner", "promptfoo.dev", "https://www.promptfoo.dev", "CLI evals in CI — wire your golden set into GitHub Actions."),
+      r("ai-evals-for-engineers-pms", "course", "paid", "AI Evals for Engineers & PMs", "Hamel Husain & Shreya Shankar — Maven", "https://maven.com/parlance-labs/evals", "Paid cohort course; the free posts above cover ~80% of it."),
     ],
   },
   {
@@ -561,12 +572,12 @@ export const WEEKS: Week[] = [
       "Guardrails, budgets, human checkpoints",
     ],
     resources: [
-      r("post", "free", "Building Effective Agents", "Anthropic Engineering", "https://www.anthropic.com/engineering/building-effective-agents", "The canonical 'start simple' post — workflows before agents."),
-      r("post", "free", "LLM Powered Autonomous Agents", "Lilian Weng", "https://lilianweng.github.io/posts/2023-06-23-agent/", "The agent-system taxonomy post everyone cites."),
-      r("repo", "free", "12-Factor Agents", "humanlayer · GitHub", "https://github.com/humanlayer/12-factor-agents", "Production agent engineering distilled into 12 principles."),
-      r("docs", "free", "Model Context Protocol", "modelcontextprotocol.io", "https://modelcontextprotocol.io", "The open standard for tool/data connections — build one small MCP server."),
-      r("course", "free", "Agents Course", "Hugging Face", "https://huggingface.co/learn/agents-course/unit0/introduction", "Free, hands-on: build agents with smolagents/LangGraph."),
-      r("docs", "free", "LangGraph — orchestration docs", "LangChain", "https://langchain-ai.github.io/langgraph/", "Graph-based agent runtime; the human-in-the-loop guide matters."),
+      r("building-effective-agents", "post", "free", "Building Effective Agents", "Anthropic Engineering", "https://www.anthropic.com/engineering/building-effective-agents", "The canonical 'start simple' post — workflows before agents."),
+      r("llm-powered-autonomous-agents", "post", "free", "LLM Powered Autonomous Agents", "Lilian Weng", "https://lilianweng.github.io/posts/2023-06-23-agent/", "The agent-system taxonomy post everyone cites."),
+      r("12-factor-agents", "repo", "free", "12-Factor Agents", "humanlayer · GitHub", "https://github.com/humanlayer/12-factor-agents", "Production agent engineering distilled into 12 principles."),
+      r("model-context-protocol", "docs", "free", "Model Context Protocol", "modelcontextprotocol.io", "https://modelcontextprotocol.io", "The open standard for tool/data connections — build one small MCP server."),
+      r("agents-course", "course", "free", "Agents Course", "Hugging Face", "https://huggingface.co/learn/agents-course/unit0/introduction", "Free, hands-on: build agents with smolagents/LangGraph."),
+      r("langgraph-orchestration-docs", "docs", "free", "LangGraph — orchestration docs", "LangChain", "https://langchain-ai.github.io/langgraph/", "Graph-based agent runtime; the human-in-the-loop guide matters."),
     ],
   },
   {
@@ -583,9 +594,9 @@ export const WEEKS: Week[] = [
     ],
     project: "p3",
     resources: [
-      r("tool", "free", "promptfoo — wire evals into CI", "promptfoo.dev", "https://www.promptfoo.dev", "Run the golden set on every commit — the eval gate is the differentiator."),
-      r("docs", "free", "Ragas — score the RAG pipeline", "ragas docs", "https://docs.ragas.io", "Publish the metrics table in your README."),
-      r("docs", "free", "LangGraph — tool calling & HITL", "LangChain", "https://langchain-ai.github.io/langgraph/", "Use for the analyst agent's plan → SQL → check loop."),
+      r("promptfoo-wire-evals-into-ci", "tool", "free", "promptfoo — wire evals into CI", "promptfoo.dev", "https://www.promptfoo.dev", "Run the golden set on every commit — the eval gate is the differentiator."),
+      r("ragas-score-the-rag-pipeline", "docs", "free", "Ragas — score the RAG pipeline", "ragas docs", "https://docs.ragas.io", "Publish the metrics table in your README."),
+      r("langgraph-tool-calling-hitl", "docs", "free", "LangGraph — tool calling & HITL", "LangChain", "https://langchain-ai.github.io/langgraph/", "Use for the analyst agent's plan → SQL → check loop."),
     ],
     milestone: "PROJECTS 3 + 4 shipped — RAG w/ evals · agentic analyst",
   },
@@ -604,9 +615,9 @@ export const WEEKS: Week[] = [
       "Secrets & environment promotion",
     ],
     resources: [
-      r("docs", "free", "Docker — multi-stage & compose", "docker.com", "https://docs.docker.com/get-started/", "Parts 4–6: multi-stage builds and compose networking."),
-      r("docs", "free", "GitHub Actions — understanding workflows", "GitHub docs", "https://docs.github.com/en/actions", "Add a real pipeline to Projects 1–3 this week."),
-      r("post", "free", "The 12-Factor App", "12factor.net", "https://12factor.net", "The config/build/release litmus test — 2 h, timeless."),
+      r("docker-multi-stage-compose", "docs", "free", "Docker — multi-stage & compose", "docker.com", "https://docs.docker.com/get-started/", "Parts 4–6: multi-stage builds and compose networking."),
+      r("github-actions-understanding-workflows", "docs", "free", "GitHub Actions — understanding workflows", "GitHub docs", "https://docs.github.com/en/actions", "Add a real pipeline to Projects 1–3 this week."),
+      r("the-12-factor-app", "post", "free", "The 12-Factor App", "12factor.net", "https://12factor.net", "The config/build/release litmus test — 2 h, timeless."),
     ],
   },
   {
@@ -622,9 +633,9 @@ export const WEEKS: Week[] = [
       "Budgets & billing alarms on day 1",
     ],
     resources: [
-      r("course", "free", "Google Cloud Skills Boost — intro paths", "Google Cloud", "https://cloudskillsboost.google", "Free 'Cloud Digital Leader'-level paths + labs credits on signup."),
-      r("course", "free", "AWS Skill Builder — free courses", "AWS", "https://skillbuilder.aws", "Free tier courses: IAM, S3, cost basics."),
-      r("docs", "free", "Terraform tutorials (preview)", "HashiCorp Developer", "https://developer.hashicorp.com/terraform/tutorials", "Do 'Get Started' only — IaC deep-dive is Week 26."),
+      r("google-cloud-skills-boost-intro-paths", "course", "free", "Google Cloud Skills Boost — intro paths", "Google Cloud", "https://cloudskillsboost.google", "Free 'Cloud Digital Leader'-level paths + labs credits on signup."),
+      r("aws-skill-builder-free-courses", "course", "free", "AWS Skill Builder — free courses", "AWS", "https://skillbuilder.aws", "Free tier courses: IAM, S3, cost basics."),
+      r("terraform-tutorials-preview", "docs", "free", "Terraform tutorials (preview)", "HashiCorp Developer", "https://developer.hashicorp.com/terraform/tutorials", "Do 'Get Started' only — IaC deep-dive is Week 26."),
     ],
   },
   {
@@ -640,10 +651,10 @@ export const WEEKS: Week[] = [
       "Retraining triggers",
     ],
     resources: [
-      r("course", "free", "MLOps Zoomcamp", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/mlops-zoomcamp", "Free 9-week course — do modules 1–4 (tracking, registry, orchestration, monitoring)."),
-      r("docs", "free", "MLflow — Model Registry", "mlflow.org", "https://mlflow.org", "Formalize the staging→production transition you improvised in P2."),
-      r("tool", "freemium", "Evidently — drift & quality reports", "evidentlyai.com", "https://www.evidentlyai.com", "Open-source reports: data drift, target drift, output quality."),
-      r("tool", "freemium", "Weights & Biases — free tier", "W&B", "https://wandb.ai/site", "Alternative tracker; sweeps are a nice MLflow contrast."),
+      r("mlops-zoomcamp", "course", "free", "MLOps Zoomcamp", "DataTalks.Club · GitHub", "https://github.com/DataTalksClub/mlops-zoomcamp", "Free 9-week course — do modules 1–4 (tracking, registry, orchestration, monitoring)."),
+      r("mlflow-model-registry", "docs", "free", "MLflow — Model Registry", "mlflow.org", "https://mlflow.org", "Formalize the staging→production transition you improvised in P2."),
+      r("evidently-drift-quality-reports", "tool", "freemium", "Evidently — drift & quality reports", "evidentlyai.com", "https://www.evidentlyai.com", "Open-source reports: data drift, target drift, output quality."),
+      r("weights-biases-free-tier", "tool", "freemium", "Weights & Biases — free tier", "W&B", "https://wandb.ai/site", "Alternative tracker; sweeps are a nice MLflow contrast."),
     ],
   },
   {
@@ -659,11 +670,11 @@ export const WEEKS: Week[] = [
       "Cost model: $/query, $/GB, $/month",
     ],
     resources: [
-      r("tool", "free", "Ollama — local LLMs", "ollama.com", "https://ollama.com", "Run Llama/Qwen locally in one command; embed + chat via API."),
-      r("docs", "free", "vLLM — production LLM serving", "vLLM docs", "https://docs.vllm.ai", "PagedAttention, batching — the 'how do we serve 1M users' story."),
-      r("docs", "free", "Terraform — Get Started tutorials", "HashiCorp Developer", "https://developer.hashicorp.com/terraform/tutorials", "Provision your Week-24 resources as code this time."),
-      r("post", "free", "Simon Willison's blog", "simonwillison.net", "https://simonwillison.net", "Daily LLM-engineering commentary — subscribe; interview gold."),
-      r("book", "paid", "AI Engineering (2025)", "Chip Huyen — O'Reilly", "https://huyenchip.com", "The current standard AI-engineering book (paid); her site hosts free essays."),
+      r("ollama-local-llms", "tool", "free", "Ollama — local LLMs", "ollama.com", "https://ollama.com", "Run Llama/Qwen locally in one command; embed + chat via API."),
+      r("vllm-production-llm-serving", "docs", "free", "vLLM — production LLM serving", "vLLM docs", "https://docs.vllm.ai", "PagedAttention, batching — the 'how do we serve 1M users' story."),
+      r("terraform-get-started-tutorials", "docs", "free", "Terraform — Get Started tutorials", "HashiCorp Developer", "https://developer.hashicorp.com/terraform/tutorials", "Provision your Week-24 resources as code this time."),
+      r("simon-willison-s-blog", "post", "free", "Simon Willison's blog", "simonwillison.net", "https://simonwillison.net", "Daily LLM-engineering commentary — subscribe; interview gold."),
+      r("ai-engineering-2025", "book", "paid", "AI Engineering (2025)", "Chip Huyen — O'Reilly", "https://huyenchip.com", "The current standard AI-engineering book (paid); her site hosts free essays."),
     ],
     milestone: "Résumé v1 + LinkedIn refreshed (job-hunt runway starts)",
   },
@@ -681,8 +692,8 @@ export const WEEKS: Week[] = [
     ],
     project: "p5",
     resources: [
-      r("docs", "free", "GitHub Actions — deployment recipes", "GitHub docs", "https://docs.github.com/en/actions", "Reuse the Week-23 pipeline, extend with deploy job."),
-      r("tool", "free", "Evidently — monitor the live service", "evidentlyai.com", "https://www.evidentlyai.com", "Schedule drift reports against production traffic."),
+      r("github-actions-deployment-recipes", "docs", "free", "GitHub Actions — deployment recipes", "GitHub docs", "https://docs.github.com/en/actions", "Reuse the Week-23 pipeline, extend with deploy job."),
+      r("evidently-monitor-the-live-service", "tool", "free", "Evidently — monitor the live service", "evidentlyai.com", "https://www.evidentlyai.com", "Schedule drift reports against production traffic."),
     ],
     milestone: "PROJECT 5 shipped — deployed & monitored on cloud",
   },
@@ -701,10 +712,10 @@ export const WEEKS: Week[] = [
       "Applications: first 5 sent",
     ],
     resources: [
-      r("repo", "free", "System Design Primer", "donnemartin · GitHub", "https://github.com/donnemartin/system-design-primer", "Free system-design prep — skim data-layer chapters."),
-      r("practice", "freemium", "LeetCode — database problems", "LeetCode", "https://leetcode.com/problemset/database/", "Free SQL interview set; 2/day from now on."),
-      r("repo", "free", "DE Cookbook — interviewing section", "Andreas Kretz · GitHub", "https://github.com/andkret/Cookbook", "Real DE interview questions collected from the field."),
-      r("tool", "freemium", "NeetCode — coding roadmap", "neetcode.io", "https://neetcode.io", "Free roadmap; for AI/data roles do arrays, hashmaps, two-pointers only."),
+      r("system-design-primer", "repo", "free", "System Design Primer", "donnemartin · GitHub", "https://github.com/donnemartin/system-design-primer", "Free system-design prep — skim data-layer chapters."),
+      r("leetcode-database-problems", "practice", "freemium", "LeetCode — database problems", "LeetCode", "https://leetcode.com/problemset/database/", "Free SQL interview set; 2/day from now on."),
+      r("de-cookbook-interviewing-section", "repo", "free", "DE Cookbook — interviewing section", "Andreas Kretz · GitHub", "https://github.com/andkret/Cookbook", "Real DE interview questions collected from the field."),
+      r("neetcode-coding-roadmap", "tool", "freemium", "NeetCode — coding roadmap", "neetcode.io", "https://neetcode.io", "Free roadmap; for AI/data roles do arrays, hashmaps, two-pointers only."),
     ],
     milestone: "Capstone scoped · first applications out",
   },
@@ -720,8 +731,8 @@ export const WEEKS: Week[] = [
       "Weekly demo commit habit",
     ],
     resources: [
-      r("course", "free", "Made With ML — repository layout reference", "Goku Mohandas", "https://madewithml.com", "Keep your capstone repo organized like a production project."),
-      r("post", "free", "AI Evals FAQ — eval plan for the capstone", "Hamel & Shreya", "https://hamel.dev/blog/posts/evals-faq/", "Design the eval harness NOW, not after the demo."),
+      r("made-with-ml-repository-layout-reference", "course", "free", "Made With ML — repository layout reference", "Goku Mohandas", "https://madewithml.com", "Keep your capstone repo organized like a production project."),
+      r("ai-evals-faq-eval-plan-for-the-capstone", "post", "free", "AI Evals FAQ — eval plan for the capstone", "Hamel & Shreya", "https://hamel.dev/blog/posts/evals-faq/", "Design the eval harness NOW, not after the demo."),
     ],
   },
   {
@@ -736,10 +747,10 @@ export const WEEKS: Week[] = [
       "Pin repos, profile README, demo GIFs",
     ],
     resources: [
-      r("post", "free", "Latent Space — the AI Engineer publication", "swyx & friends", "https://latent.space/", "Read 'The Rise of the AI Engineer' + recent issues — vocabulary for interviews."),
-      r("post", "free", "How to Build a Career in AI (free ebook)", "Andrew Ng — DeepLearning.AI", "https://info.deeplearning.ai/how-to-build-a-career-in-ai-book", "41-page free book: portfolio & project strategy — read before writing your pitch."),
-      r("podcast", "free", "The Data Engineering Podcast", "Tobias Macey", "https://www.dataengineeringpodcast.com", "Interviews on real stacks — great for architecture vocabulary."),
-      r("post", "free", "The Batch", "DeepLearning.AI", "https://www.deeplearning.ai/the-batch/", "Weekly AI newsletter to stay current through interviews."),
+      r("latent-space-the-ai-engineer-publication", "post", "free", "Latent Space — the AI Engineer publication", "swyx & friends", "https://latent.space/", "Read 'The Rise of the AI Engineer' + recent issues — vocabulary for interviews."),
+      r("how-to-build-a-career-in-ai-free-ebook", "post", "free", "How to Build a Career in AI (free ebook)", "Andrew Ng — DeepLearning.AI", "https://info.deeplearning.ai/how-to-build-a-career-in-ai-book", "41-page free book: portfolio & project strategy — read before writing your pitch."),
+      r("the-data-engineering-podcast", "podcast", "free", "The Data Engineering Podcast", "Tobias Macey", "https://www.dataengineeringpodcast.com", "Interviews on real stacks — great for architecture vocabulary."),
+      r("the-batch", "post", "free", "The Batch", "DeepLearning.AI", "https://www.deeplearning.ai/the-batch/", "Weekly AI newsletter to stay current through interviews."),
     ],
   },
   {
@@ -754,9 +765,9 @@ export const WEEKS: Week[] = [
       "Referral outreach (10+ people)",
     ],
     resources: [
-      r("practice", "freemium", "LeetCode DB — keep the streak", "LeetCode", "https://leetcode.com/problemset/database/", "Maintain 2 problems/day until offers."),
-      r("repo", "free", "System Design Primer — drill the data layer", "GitHub", "https://github.com/donnemartin/system-design-primer", "Practice out loud: design 'analytics for a RAG product'."),
-      r("post", "free", "AI Evals FAQ — mock-question source", "Hamel & Shreya", "https://hamel.dev/blog/posts/evals-faq/", "Turn its checklists into your own LLM system-design answers."),
+      r("leetcode-db-keep-the-streak", "practice", "freemium", "LeetCode DB — keep the streak", "LeetCode", "https://leetcode.com/problemset/database/", "Maintain 2 problems/day until offers."),
+      r("system-design-primer-drill-the-data-layer", "repo", "free", "System Design Primer — drill the data layer", "GitHub", "https://github.com/donnemartin/system-design-primer", "Practice out loud: design 'analytics for a RAG product'."),
+      r("ai-evals-faq-mock-question-source", "post", "free", "AI Evals FAQ — mock-question source", "Hamel & Shreya", "https://hamel.dev/blog/posts/evals-faq/", "Turn its checklists into your own LLM system-design answers."),
     ],
     milestone: "Capstone demo out · mock interviews done",
   },
@@ -773,9 +784,9 @@ export const WEEKS: Week[] = [
       "Applications at full cadence (8+/week)",
     ],
     resources: [
-      r("tool", "free", "Levels.fyi — calibrate your ask", "levels.fyi", "https://www.levels.fyi/", "Salary data for AI/data roles in your market before negotiating."),
-      r("post", "free", "How to Build a Career in AI — re-read ch. on jobs", "Andrew Ng", "https://info.deeplearning.ai/how-to-build-a-career-in-ai-book", "Networking & interview chapters, applied."),
-      r("post", "free", "The Batch — interview-season signals", "DeepLearning.AI", "https://www.deeplearning.ai/the-batch/", "Track model releases you may be quizzed on."),
+      r("levels-fyi-calibrate-your-ask", "tool", "free", "Levels.fyi — calibrate your ask", "levels.fyi", "https://www.levels.fyi/", "Salary data for AI/data roles in your market before negotiating."),
+      r("how-to-build-a-career-in-ai-re-read-ch-on-jobs", "post", "free", "How to Build a Career in AI — re-read ch. on jobs", "Andrew Ng", "https://info.deeplearning.ai/how-to-build-a-career-in-ai-book", "Networking & interview chapters, applied."),
+      r("the-batch-interview-season-signals", "post", "free", "The Batch — interview-season signals", "DeepLearning.AI", "https://www.deeplearning.ai/the-batch/", "Track model releases you may be quizzed on."),
     ],
     milestone: "PORTFOLIO LAUNCHED — 6 projects live · applications running",
   },
@@ -783,3 +794,12 @@ export const WEEKS: Week[] = [
 
 export const TOTAL_HOURS = WEEKS.reduce((s, w) => s + w.theory + w.practice, 0);
 export const TOTAL_RESOURCES = WEEKS.reduce((s, w) => s + w.resources.length, 0);
+
+// Two resources sharing an id would share one checkbox — fail fast instead.
+{
+  const seen = new Set<string>();
+  for (const res of WEEKS.flatMap((w) => w.resources)) {
+    if (seen.has(res.id)) throw new Error(`Duplicate resource id in plan-data: "${res.id}"`);
+    seen.add(res.id);
+  }
+}

@@ -25,7 +25,3 @@ next-env.d.ts
 
 # typescript
 *.tsbuildinfo
-
-# local database (prisma sqlite scaffold)
-/db/*.db
-/db/*.db-journal
