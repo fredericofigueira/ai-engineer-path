@@ -59,13 +59,13 @@ Every project ships with acceptance criteria you can literally tick off — e.g.
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+ (or Bun 1.2+). No database, no API keys — the app is 100% client-side.
+**Prerequisites:** Node.js 20.9+. No database, no API keys — the app is 100% client-side. Works the same on Windows, macOS and Linux.
 
 ```bash
 git clone https://github.com/fredericofigueira/ai-engineer-path.git
 cd ai-engineer-path
-npm install        # or: bun install
-npm run dev        # or: bun run dev
+npm ci
+npm run dev
 ```
 
 Open <http://localhost:3000>.
@@ -75,14 +75,19 @@ Open <http://localhost:3000>.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server on port 3000 |
+| `npm run build` / `npm start` | Production build, then serve it on port 3000 |
 | `npm run lint` | ESLint |
-| `npm run build` | Production build |
-| `npm run db:push` | Push the Prisma scaffold schema (optional — unused by the app) |
+| `npm run typecheck` | TypeScript check (the build also fails on type errors) |
+| `npm run check-links` | Re-checks every resource URL; exits non-zero if any are dead |
+
+CI runs lint, typecheck and build on every push and pull request.
 
 ## How progress tracking works
 
 - Every checkbox (resources, weeks, acceptance criteria, job-hunt actions) is stored in your browser via **Zustand + localStorage** under the key `ai-data-roadmap-v1`.
 - **Dashboard → Export progress** downloads a JSON backup; **Import** restores it on any machine; **Reset** starts clean.
+- Imports are validated: a malformed or unrelated file is rejected with a message and your current progress is left untouched. Backups made before versioning was added still import.
+- Each resource has a fixed `id` in `plan-data.ts`, so fixing a title never resets its tick.
 - Clearing site data / using incognito wipes progress — export a backup first.
 
 ## Project structure
@@ -105,7 +110,9 @@ src/
     ├── plan-data.ts        # 32-week curriculum + all 131 resources
     ├── projects-data.ts    # project specs & acceptance criteria
     ├── job-data.ts         # job-hunt timeline & prep
-    └── store.ts            # zustand persist (localStorage)
+    └── store.ts            # zustand persist (localStorage) + backup validation
+scripts/
+└── check-links.mjs         # dead-link checker for all resource URLs
 ```
 
 ## Companion materials
