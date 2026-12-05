@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { PHASES, WEEKS, phaseOf, type Kind } from "@/lib/plan-data";
-import { useProgress } from "@/lib/store";
+import { usePlanStart, useProgress } from "@/lib/store";
 import { KIND_META, ResourceLine } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -26,6 +26,7 @@ export function ResourcesView() {
   const [phase, setPhase] = useState<string>(ALL);
   const [hideDone, setHideDone] = useState(false);
   const doneResources = useProgress((s) => s.doneResources);
+  const start = usePlanStart();
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -140,7 +141,7 @@ export function ResourcesView() {
               </span>
               <span className="text-sm font-medium">{week.title}</span>
               <span className="text-xs text-muted-foreground">
-                {phaseOf(week.n).id} · {weekDates(week.n)}
+                {phaseOf(week.n).id} · {weekDates(start, week.n)}
               </span>
             </div>
             <div className="mt-1">
