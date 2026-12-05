@@ -16,7 +16,7 @@ import {
   PHASES,
   PLAN_WEEKS,
   TOTAL_HOURS,
-  TOTAL_RESOURCES,
+
   WEEKS,
   currentWeek,
   daysUntilStart,
@@ -27,6 +27,7 @@ import {
   weekDates,
   type Week,
 } from "@/lib/plan-data";
+import { ALL_RESOURCES } from "@/lib/guide-data";
 import { exportProgress, usePlanStart, useProgress } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 import { PHASE_STYLE, ProgressRing, ResourceLine } from "@/components/shared";
@@ -64,7 +65,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 function useFreeShare() {
   return useMemo(() => {
-    const all = WEEKS.flatMap((w) => w.resources);
+    const all = ALL_RESOURCES;
     const free = all.filter((r) => r.cost === "free").length;
     return Math.round((free / all.length) * 100);
   }, []);
@@ -203,7 +204,7 @@ export function Dashboard({
               <Stat value={`${TOTAL_HOURS} h`} label="planned hours" />
               <Stat value="32" label="weeks" />
               <Stat value="6" label="portfolio projects" />
-              <Stat value={`${TOTAL_RESOURCES}`} label="curated resources" />
+              <Stat value={`${ALL_RESOURCES.length}`} label="curated resources" />
             </div>
           </div>
           <div className="flex items-center justify-center gap-6 lg:flex-col">
