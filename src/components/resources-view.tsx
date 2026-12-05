@@ -128,7 +128,7 @@ export function ResourcesView() {
       <p className="text-xs text-muted-foreground">
         Showing <span className="font-semibold text-foreground">{rows.length}</span> of{" "}
         {WEEKS.reduce((s, w) => s + w.resources.length, 0)} resources ·{" "}
-        {freeCount} free in this view · every link verified live in Nov 2026
+        {freeCount} free in this view · every link verified live in Dec 2026
       </p>
 
       {/* Grouped list */}

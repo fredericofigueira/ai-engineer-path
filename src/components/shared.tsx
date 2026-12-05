@@ -10,6 +10,7 @@ import {
   Mic,
   Youtube,
   Wrench,
+  ScrollText,
   ExternalLink,
 } from "lucide-react";
 import type { Kind, PhaseId } from "@/lib/plan-data";
@@ -73,6 +74,7 @@ export const KIND_META: Record<
   tool: { icon: Wrench, label: "Tool", color: "text-orange-600 dark:text-orange-400" },
   practice: { icon: ListChecks, label: "Practice", color: "text-cyan-700 dark:text-cyan-300" },
   podcast: { icon: Mic, label: "Podcast", color: "text-pink-600 dark:text-pink-400" },
+  paper: { icon: ScrollText, label: "Paper", color: "text-sky-600 dark:text-sky-400" },
 };
 
 export function CostBadge({ cost }: { cost: Cost }) {

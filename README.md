@@ -13,20 +13,22 @@ I spent 12 years as a developer (mostly JavaScript, with some Java, C, Python, P
 - **32 weeks** starting on the date you pick (default 7 Dec 2026) · 10–15 h/week · **384 planned hours**
 - **6 phases** from environment setup to capstone + job hunt
 - **6 portfolio projects**, each with hard acceptance criteria (not vibes)
-- **131 curated real-world resources** — 119 free (91%), every link verified live in Nov 2026
+- **A learning guide of 29 topics** — from maths and ML basics through neural networks, transformers, inference, fine-tuning, RAG, OCR, evals, agents and safety — each with key concepts and curated sources
+- **306 curated resources** (plan + guide) — 293 free (96%), including 41 key papers; every link verified live in Dec 2026
 
 No account, no backend, no tracking: your progress lives in your browser and can be exported as a JSON backup.
 
 ## What's inside
 
-Five tabs, all client-side:
+Six tabs, all client-side:
 
 | Tab | What you get |
 | --- | --- |
 | **Dashboard** | **Start-date picker** (every week date follows it), progress ring, per-phase bars, milestone checklist, countdown to kickoff, and **Export / Import / Reset** for your progress backup |
 | **Roadmap** | All 32 weeks grouped into 6 phases — topics, per-resource done-checkboxes, week-complete toggles, phase filters, hide-completed mode |
+| **Guide** | 29 topics in 6 parts (Foundations → Deep learning → LLMs → Building AI apps → Production & responsibility → Beyond the core). Each has a plain-language summary, key concepts with definitions, tickable sources, and links to the plan weeks where you practise it. Searchable (try *LoRA*, *OCR*, *KV cache*) |
 | **Projects** | 6 portfolio projects with build spec, tech-stack chips, checkable acceptance criteria, status (planned / building / shipped) and progress bars |
-| **Resources** | Searchable library of 131 assets with type / cost / phase filters and a hide-done toggle |
+| **Resources** | Searchable library of the plan's 139 week-by-week resources with type / cost / phase filters and a hide-done toggle |
 | **Job Hunt** | Application timeline (resume → referrals → cadence → negotiation), launch checklist, interview-prep resources |
 
 ## The plan at a glance
@@ -53,9 +55,10 @@ Every project ships with acceptance criteria you can literally tick off — e.g.
 
 ## Resource library principles
 
-- **Free-first**: 119 of 131 resources are free; 6 more are freemium (free tier is enough). The 6 paid items are books, and they're name-dropped as references, never required.
+- **Free-first**: 293 of 306 resources are free; 6 more are freemium (free tier is enough). The 7 paid items (6 books and 1 course) are references, never required.
+- **Learn the idea, then read the source**: visual explainers first (3Blue1Brown, Jay Alammar, MLU-Explain), then the paper that introduced it (Attention Is All You Need, LoRA, RAG, InstructGPT…).
 - **Real-world over course-catalog**: YouTube deep-dives (Karpathy, StatQuest, TechWorld with Nana…), official docs, engineering blogs (Chip Huyen, Lilian Weng, Simon Willison…), free university courses, hands-on practice platforms (SQLBolt, DataLemur…).
-- **Verified**: every link was checked live in November 2026. Found a dead link? Please open an issue.
+- **Verified**: every link was checked live in December 2026 with `npm run check-links` (YouTube videos are checked to really exist, not just return a page). Found a dead link? Please open an issue.
 
 ## Getting started
 
@@ -100,14 +103,16 @@ src/
 │   ├── dashboard.tsx       # ring, phase bars, milestones, backup
 │   ├── roadmap.tsx         # 32 week cards + filters
 │   ├── projects-view.tsx   # 6 project cards + criteria
-│   ├── resources-view.tsx  # 131-resource library
+│   ├── guide-view.tsx      # learning guide: topics, concepts, sources
+│   ├── resources-view.tsx  # week-by-week resource library
 │   ├── job-view.tsx        # application timeline + checklists
 │   ├── shared.tsx          # resource lines, badges, progress ring
 │   ├── providers.tsx       # next-themes (dark/light)
 │   └── ui/                 # shadcn/ui primitives
 ├── hooks/
 └── lib/
-    ├── plan-data.ts        # 32-week curriculum + all 131 resources
+    ├── plan-data.ts        # 32-week curriculum + its resources
+    ├── guide-data.ts       # learning guide: 29 topics, concepts & sources
     ├── projects-data.ts    # project specs & acceptance criteria
     ├── job-data.ts         # job-hunt timeline & prep
     └── store.ts            # zustand persist (localStorage) + backup validation

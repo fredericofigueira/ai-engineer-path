@@ -5,6 +5,7 @@ import { Moon, Sun, Route } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Dashboard } from "@/components/dashboard";
 import { Roadmap } from "@/components/roadmap";
+import { GuideView } from "@/components/guide-view";
 import { ProjectsView } from "@/components/projects-view";
 import { ResourcesView } from "@/components/resources-view";
 import { JobView } from "@/components/job-view";
@@ -108,7 +109,7 @@ export function RoadmapApp() {
               <div className="leading-tight">
                 <p className="text-sm font-bold tracking-tight">AI × Data Engineer Roadmap</p>
                 <p className="text-[11px] text-muted-foreground">
-                  32 weeks · interactive plan & real-world resources
+                  32-week plan · learning guide · real-world resources
                 </p>
               </div>
             </div>
@@ -127,9 +128,10 @@ export function RoadmapApp() {
             </div>
           </div>
           <div className="mx-auto max-w-6xl px-4 pb-2 sm:px-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="dashboard" className="text-[10px] sm:text-sm">Dashboard</TabsTrigger>
               <TabsTrigger value="roadmap" className="text-[10px] sm:text-sm">Roadmap</TabsTrigger>
+              <TabsTrigger value="guide" className="text-[10px] sm:text-sm">Guide</TabsTrigger>
               <TabsTrigger value="projects" className="text-[10px] sm:text-sm">Projects</TabsTrigger>
               <TabsTrigger value="resources" className="text-[10px] sm:text-sm">Resources</TabsTrigger>
               <TabsTrigger value="job" className="text-[10px] sm:text-sm">Job Hunt</TabsTrigger>
@@ -148,6 +150,9 @@ export function RoadmapApp() {
               highlightWeek={highlightWeek}
               onOpenProject={openProject}
             />
+          </TabsContent>
+          <TabsContent value="guide" className="mt-0">
+            <GuideView onOpenWeek={openWeek} />
           </TabsContent>
           <TabsContent value="projects" className="mt-0">
             <ProjectsView />

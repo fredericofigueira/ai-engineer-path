@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "AI × Data Engineer — Interactive 32-Week Roadmap",
   description:
-    "Interactive study roadmap for developers transitioning into AI engineering and data engineering: 32 weeks, 6 portfolio projects, and 130+ verified videos, courses, books and posts — free-first.",
+    "Interactive study roadmap for developers transitioning into AI engineering and data engineering: 32 weeks, 6 portfolio projects, a 29-topic learning guide from ML basics to LLMs, RAG, OCR and agents, and 300+ verified videos, courses, books and papers — free-first.",
   keywords: [
     "AI engineer roadmap",
     "data engineering study plan",
