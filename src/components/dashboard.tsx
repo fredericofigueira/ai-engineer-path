@@ -14,16 +14,20 @@ import {
 } from "lucide-react";
 import {
   PHASES,
-  PLAN_START,
+  PLAN_WEEKS,
   TOTAL_HOURS,
   TOTAL_RESOURCES,
   WEEKS,
   currentWeek,
   daysUntilStart,
+  fmtLong,
+  fmtShort,
+  planEnd,
+  planStatus,
   weekDates,
   type Week,
 } from "@/lib/plan-data";
-import { exportProgress, useProgress } from "@/lib/store";
+import { exportProgress, usePlanStart, useProgress } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 import { PHASE_STYLE, ProgressRing, ResourceLine } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,7 +70,30 @@ function useFreeShare() {
   }, []);
 }
 
+function StartDatePicker() {
+  const startDate = useProgress((s) => s.startDate);
+  const setStartDate = useProgress((s) => s.setStartDate);
+  return (
+    <label className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 py-0.5 pl-2.5 pr-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+      <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+      Start
+      <input
+        type="date"
+        value={startDate}
+        onChange={(e) => {
+          // Clearing the field gives "": keep the current date rather than break.
+          if (e.target.value) setStartDate(e.target.value);
+        }}
+        aria-label="Plan start date"
+        title="Pick the day your week 1 begins — every date in the plan follows it"
+        className="cursor-pointer rounded-md bg-transparent px-1 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:[color-scheme:dark]"
+      />
+    </label>
+  );
+}
+
 function WeekMini({ week, onOpen }: { week: Week; onOpen: (n: number) => void }) {
+  const start = usePlanStart();
   const phase = PHASES.find((p) => p.id === week.phase)!;
   const style = PHASE_STYLE[week.phase];
   return (
@@ -76,7 +103,7 @@ function WeekMini({ week, onOpen }: { week: Week; onOpen: (n: number) => void })
           {phase.id} · {phase.short}
         </span>
         <span className="text-xs text-muted-foreground">
-          Week {week.n} · {weekDates(week.n)}
+          Week {week.n} · {weekDates(start, week.n)}
         </span>
         <span className="text-xs text-muted-foreground">
           {week.theory + week.practice} h planned
@@ -119,6 +146,7 @@ export function Dashboard({
   const reset = useProgress((s) => s.reset);
   const importState = useProgress((s) => s.importState);
   const freeShare = useFreeShare();
+  const start = usePlanStart();
 
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState("");
@@ -126,9 +154,9 @@ export function Dashboard({
   const weeksDone = Object.values(doneWeeks).filter(Boolean).length;
   const pct = Math.round((weeksDone / WEEKS.length) * 100);
 
-  const beforeStart = today ? today.getTime() < PLAN_START.getTime() : true;
-  const daysToStart = daysUntilStart(today ?? new Date());
-  const focusWeek = today ? WEEKS[currentWeek(today) - 1] : WEEKS[0];
+  const status = today ? planStatus(start, today) : "before";
+  const daysToStart = daysUntilStart(start, today ?? new Date());
+  const focusWeek = today ? WEEKS[currentWeek(start, today) - 1] : WEEKS[0];
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(exportProgress(), null, 2)], {
@@ -149,19 +177,19 @@ export function Dashboard({
         <CardContent className="grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <CalendarDays className="h-3.5 w-3.5" />
-                7 Dec 2026 → 18 Jul 2027
+              <StartDatePicker />
+              <span className="text-xs text-muted-foreground">
+                → ends {fmtLong(planEnd(start))}
               </span>
-              {beforeStart ? (
-                <span className="rounded-full border border-muted bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-                  starts in {daysToStart} days
-                </span>
-              ) : (
-                <span className="rounded-full border border-muted bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
-                  week {focusWeek.n} of 32 in progress
-                </span>
-              )}
+              <span className="rounded-full border border-muted bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
+                {status === "before"
+                  ? daysToStart === 1
+                    ? "starts tomorrow"
+                    : `starts in ${daysToStart} days`
+                  : status === "running"
+                    ? `week ${focusWeek.n} of ${PLAN_WEEKS} in progress`
+                    : "plan finished"}
+              </span>
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
               AI Engineer × Data Engineer — 32-week hybrid track
@@ -267,7 +295,7 @@ export function Dashboard({
                           {w.milestone}
                         </span>
                         <span className="block text-xs text-muted-foreground">
-                          Week {w.n} · {weekDates(w.n)}
+                          Week {w.n} · {weekDates(start, w.n)}
                         </span>
                       </span>
                     </button>
@@ -296,7 +324,7 @@ export function Dashboard({
         <Card>
           <CardContent className="p-6">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Week 0 — before 7 Dec
+              Week 0 — before {fmtShort(start)}
             </h3>
             <ul className="mt-4 space-y-2.5">
               {FIRST_WEEK_ACTIONS.map((a, i) => {

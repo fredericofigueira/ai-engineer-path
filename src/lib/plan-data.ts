@@ -31,7 +31,6 @@ export interface Phase {
   name: string;
   short: string;
   weeks: [number, number];
-  window: string;
   goal: string;
 }
 
@@ -60,42 +59,78 @@ const r = (
   note?: string,
 ): Resource => ({ id, kind, cost, title, source, url, note });
 
-export const PLAN_START = new Date(2026, 11, 7); // Mon 7 Dec 2026
-export const PLAN_WEEKS = 32;
+// ─── Dates ───────────────────────────────────────────────────────────────────
+// The start date is chosen by the user (stored with their progress as
+// "YYYY-MM-DD"); every date in the app is derived from it. Week 1 begins on
+// the start day and each week is 7 days long.
 
-export const WEEK_START = (n: number) => {
-  const d = new Date(PLAN_START);
-  d.setDate(d.getDate() + (n - 1) * 7);
-  return d;
+export const PLAN_WEEKS = 32;
+/** Used until the user picks their own start date. */
+export const DEFAULT_START_DATE = "2026-12-07";
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** True for a real calendar date written as YYYY-MM-DD. */
+export const isIsoDate = (s: string) => {
+  const m = ISO_DATE.exec(s);
+  if (!m) return false;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
 };
 
-/** Last day of the plan (Sun 18 Jul 2027). */
-export const PLAN_END = (() => {
-  const d = WEEK_START(PLAN_WEEKS + 1);
-  d.setDate(d.getDate() - 1);
-  return d;
-})();
+/** "YYYY-MM-DD" → local midnight of that day (not UTC, so no off-by-one). */
+export const parseStartDate = (iso: string): Date => {
+  const m = isIsoDate(iso) ? ISO_DATE.exec(iso)! : ISO_DATE.exec(DEFAULT_START_DATE)!;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+};
+
+export const toIsoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const addDays = (d: Date, days: number) => {
+  const out = new Date(d);
+  out.setDate(out.getDate() + days);
+  return out;
+};
+
+/** First day of week `n` (1-based). */
+export const weekStart = (start: Date, n: number) => addDays(start, (n - 1) * 7);
+
+/** Last day of the plan. */
+export const planEnd = (start: Date) => addDays(start, PLAN_WEEKS * 7 - 1);
 
 const DAY_MS = 86_400_000;
 
 /** Whole days from `now` until the plan starts (0 once it has started). */
-export const daysUntilStart = (now: Date) =>
-  Math.max(0, Math.ceil((PLAN_START.getTime() - now.getTime()) / DAY_MS));
+export const daysUntilStart = (start: Date, now: Date) =>
+  Math.max(0, Math.ceil((start.getTime() - now.getTime()) / DAY_MS));
 
-const fmt = (d: Date) =>
-  d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+/** "before" | "running" | "finished" for the given moment. */
+export const planStatus = (start: Date, now: Date) =>
+  now < start ? "before" : now < addDays(planEnd(start), 1) ? "running" : "finished";
 
-export const weekDates = (n: number) => {
-  const a = WEEK_START(n);
-  const b = new Date(a);
-  b.setDate(b.getDate() + 6);
-  return `${fmt(a)} – ${fmt(b)}`;
-};
-
-export const currentWeek = (now: Date) => {
-  const ms = now.getTime() - PLAN_START.getTime();
+/** Week number containing `now`, clamped to 1…PLAN_WEEKS. */
+export const currentWeek = (start: Date, now: Date) => {
+  const ms = now.getTime() - start.getTime();
   return Math.max(1, Math.min(PLAN_WEEKS, Math.floor(ms / (7 * DAY_MS)) + 1));
 };
+
+/** "7 Dec" */
+export const fmtShort = (d: Date) =>
+  d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+/** "7 Dec 2026" */
+export const fmtLong = (d: Date) =>
+  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** "7 Dec – 13 Dec" for week `n`. */
+export const weekDates = (start: Date, n: number) => {
+  const a = weekStart(start, n);
+  return `${fmtShort(a)} – ${fmtShort(addDays(a, 6))}`;
+};
+
+/** "7 Dec 2026 → 18 Jul 2027" */
+export const planRange = (start: Date) => `${fmtLong(start)} → ${fmtLong(planEnd(start))}`;
 
 export const PHASES: Phase[] = [
   {
@@ -103,7 +138,6 @@ export const PHASES: Phase[] = [
     name: "Foundations & Environment",
     short: "Env & warm-up",
     weeks: [1, 2],
-    window: "7 Dec – 20 Dec 2026",
     goal: "Get the machine, tooling and GitHub ready; refresh Python and SQL so nothing blocks you later.",
   },
   {
@@ -111,7 +145,6 @@ export const PHASES: Phase[] = [
     name: "Data Engineering Foundations",
     short: "Data engineering",
     weeks: [3, 8],
-    window: "21 Dec – 31 Jan",
     goal: "Modeling, PostgreSQL, pandas/Polars, Airflow, dbt — and ship the ELT pipeline project.",
   },
   {
@@ -119,7 +152,6 @@ export const PHASES: Phase[] = [
     name: "Classical Machine Learning",
     short: "Classical ML",
     weeks: [9, 14],
-    window: "1 Feb – 14 Mar",
     goal: "The full sklearn loop: EDA → models → metrics → tracking → serving as an API.",
   },
   {
@@ -127,7 +159,6 @@ export const PHASES: Phase[] = [
     name: "GenAI / LLM Engineering",
     short: "GenAI / LLM",
     weeks: [15, 22],
-    window: "15 Mar – 9 May",
     goal: "Your differentiator: transformers → RAG → evals → agents, with two portfolio projects.",
   },
   {
@@ -135,7 +166,6 @@ export const PHASES: Phase[] = [
     name: "Production Platform & MLOps",
     short: "MLOps & cloud",
     weeks: [23, 27],
-    window: "10 May – 13 Jun",
     goal: "CI/CD, one cloud provider, monitoring, IaC — deploy a project for real and control its cost.",
   },
   {
@@ -143,7 +173,6 @@ export const PHASES: Phase[] = [
     name: "Capstone & Job Hunt",
     short: "Capstone & jobs",
     weeks: [28, 32],
-    window: "14 Jun – 18 Jul",
     goal: "One flagship capstone, a polished portfolio, and a running application pipeline.",
   },
 ];

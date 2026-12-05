@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
 import { z } from "zod";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { DEFAULT_START_DATE, isIsoDate, parseStartDate } from "@/lib/plan-data";
 
 export type ProjectStatus = "planned" | "building" | "shipped";
 
@@ -10,7 +12,7 @@ export type ProjectStatus = "planned" | "building" | "shipped";
  * Shape of saved progress. Bump PROGRESS_VERSION and extend `migrate` below
  * whenever this changes, so existing browsers and exported backups keep working.
  */
-const PROGRESS_VERSION = 1;
+const PROGRESS_VERSION = 2; // v2: added startDate
 
 const flags = z.record(z.string(), z.boolean());
 
@@ -22,6 +24,10 @@ const progressSchema = z.object({
   projectStatus: z
     .record(z.string(), z.enum(["planned", "building", "shipped"]))
     .default({}),
+  startDate: z
+    .string()
+    .refine(isIsoDate, "expected a date written as YYYY-MM-DD")
+    .default(DEFAULT_START_DATE),
 });
 
 type ProgressData = z.infer<typeof progressSchema>;
@@ -34,6 +40,7 @@ interface ProgressState extends ProgressData {
   toggleCriterion: (key: string) => void;
   toggleAction: (id: string) => void;
   setProjectStatus: (id: string, status: ProjectStatus) => void;
+  setStartDate: (iso: string) => void;
   reset: () => void;
   importState: (json: string) => ImportResult;
 }
@@ -44,11 +51,12 @@ const empty = (): ProgressData => ({
   doneCriteria: {},
   doneActions: {},
   projectStatus: {},
+  startDate: DEFAULT_START_DATE,
 });
 
 /** Parse a backup. Accepts the current `{ version, progress }` format and the
  *  original unversioned export (the progress fields at the top level). */
-function parseBackup(json: string): ImportResult & { data?: ProgressData } {
+function parseBackup(json: string): ImportResult & { data?: Partial<ProgressData> } {
   let raw: unknown;
   try {
     raw = JSON.parse(json);
@@ -74,12 +82,15 @@ function parseBackup(json: string): ImportResult & { data?: ProgressData } {
       error: `Unexpected data at "${issue.path.join(".") || "root"}": ${issue.message}`,
     };
   }
-  const data = parsed.data;
+  const keys = Object.keys(body as object);
   const known = Object.keys(empty());
-  if (!Object.keys(body as object).some((k) => known.includes(k))) {
+  if (!keys.some((k) => known.includes(k))) {
     return { ok: false, error: "No progress fields found in this file." };
   }
-  return { ok: true, data };
+  // Backups made before the start date was configurable don't carry one:
+  // keep whatever start date is currently set instead of resetting it.
+  const { startDate: _ignored, ...rest } = parsed.data;
+  return { ok: true, data: keys.includes("startDate") ? parsed.data : rest };
 }
 
 export const useProgress = create<ProgressState>()(
@@ -102,7 +113,11 @@ export const useProgress = create<ProgressState>()(
         })),
       setProjectStatus: (id, status) =>
         set((s) => ({ projectStatus: { ...s.projectStatus, [id]: status } })),
-      reset: () => set(empty()),
+      setStartDate: (iso) => {
+        if (isIsoDate(iso)) set({ startDate: iso });
+      },
+      // Clears ticks only; the chosen start date is a setting, not progress.
+      reset: () => set((s) => ({ ...empty(), startDate: s.startDate })),
       importState: (json) => {
         const result = parseBackup(json);
         if (!result.ok) return result;
@@ -113,8 +128,9 @@ export const useProgress = create<ProgressState>()(
     {
       name: "ai-data-roadmap-v1",
       version: PROGRESS_VERSION,
-      // Version 0 = data saved before versioning existed; same shape as v1.
-      // Anything unreadable falls back to empty rather than crashing the app.
+      // v0 (before versioning) and v1 have the same shape minus startDate,
+      // which the schema fills in with the default. Anything unreadable
+      // falls back to empty rather than crashing the app.
       migrate: (persisted) => {
         const parsed = progressSchema.safeParse(persisted);
         return parsed.success ? parsed.data : empty();
@@ -125,6 +141,7 @@ export const useProgress = create<ProgressState>()(
         doneCriteria: s.doneCriteria,
         doneActions: s.doneActions,
         projectStatus: s.projectStatus,
+        startDate: s.startDate,
       }),
     },
   ),
@@ -143,8 +160,15 @@ export const exportProgress = () => {
       doneCriteria: s.doneCriteria,
       doneActions: s.doneActions,
       projectStatus: s.projectStatus,
+      startDate: s.startDate,
     },
   };
+};
+
+/** The user's chosen plan start, as a local-midnight Date. */
+export const usePlanStart = () => {
+  const iso = useProgress((s) => s.startDate);
+  return useMemo(() => parseStartDate(iso), [iso]);
 };
 
 export const weekDoneCount = (w: Record<number, boolean>) =>

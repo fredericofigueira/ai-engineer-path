@@ -10,7 +10,7 @@
 
 I spent 12 years as a developer (mostly JavaScript, with some Java, C, Python, PHP and SQL) and decided to retool into **AI engineering + data engineering**, aiming for a job switch in **2027**. Off-the-shelf course lists didn't fit a working engineer's schedule, so I built the plan I wanted to follow — and then made it interactive.
 
-- **32 weeks** · 7 Dec 2026 → 18 Jul 2027 · 10–15 h/week · **384 planned hours**
+- **32 weeks** starting on the date you pick (default 7 Dec 2026) · 10–15 h/week · **384 planned hours**
 - **6 phases** from environment setup to capstone + job hunt
 - **6 portfolio projects**, each with hard acceptance criteria (not vibes)
 - **131 curated real-world resources** — 119 free (91%), every link verified live in Nov 2026
@@ -23,7 +23,7 @@ Five tabs, all client-side:
 
 | Tab | What you get |
 | --- | --- |
-| **Dashboard** | Progress ring, per-phase bars, milestone checklist, countdown to kickoff, and **Export / Import / Reset** for your progress backup |
+| **Dashboard** | **Start-date picker** (every week date follows it), progress ring, per-phase bars, milestone checklist, countdown to kickoff, and **Export / Import / Reset** for your progress backup |
 | **Roadmap** | All 32 weeks grouped into 6 phases — topics, per-resource done-checkboxes, week-complete toggles, phase filters, hide-completed mode |
 | **Projects** | 6 portfolio projects with build spec, tech-stack chips, checkable acceptance criteria, status (planned / building / shipped) and progress bars |
 | **Resources** | Searchable library of 131 assets with type / cost / phase filters and a hide-done toggle |
@@ -84,8 +84,8 @@ CI runs lint, typecheck and build on every push and pull request.
 
 ## How progress tracking works
 
-- Every checkbox (resources, weeks, acceptance criteria, job-hunt actions) is stored in your browser via **Zustand + localStorage** under the key `ai-data-roadmap-v1`.
-- **Dashboard → Export progress** downloads a JSON backup; **Import** restores it on any machine; **Reset** starts clean.
+- Every checkbox (resources, weeks, acceptance criteria, job-hunt actions) and your chosen start date are stored in your browser via **Zustand + localStorage** under the key `ai-data-roadmap-v1`.
+- **Dashboard → Export progress** downloads a JSON backup (start date included); **Import** restores it on any machine; **Reset** clears your ticks but keeps the start date.
 - Imports are validated: a malformed or unrelated file is rejected with a message and your current progress is left untouched. Backups made before versioning was added still import.
 - Each resource has a fixed `id` in `plan-data.ts`, so fixing a title never resets its tick.
 - Clearing site data / using incognito wipes progress — export a backup first.

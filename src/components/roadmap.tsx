@@ -16,7 +16,7 @@ import {
   phaseOf,
   type Week,
 } from "@/lib/plan-data";
-import { useProgress } from "@/lib/store";
+import { usePlanStart, useProgress } from "@/lib/store";
 import { PHASE_STYLE, ResourceLine } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ function WeekCard({
 }) {
   const done = useProgress((s) => s.doneWeeks[week.n]);
   const toggleWeek = useProgress((s) => s.toggleWeek);
+  const start = usePlanStart();
   const phase = PHASES.find((p) => p.id === week.phase)!;
   const style = PHASE_STYLE[week.phase];
   const ref = useRef<HTMLDivElement>(null);
@@ -71,7 +72,7 @@ function WeekCard({
               W{String(week.n).padStart(2, "0")}
             </span>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <CalendarDays className="h-3 w-3" /> {weekDates(week.n)}
+              <CalendarDays className="h-3 w-3" /> {weekDates(start, week.n)}
             </span>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="h-3 w-3" /> {week.theory + week.practice} h

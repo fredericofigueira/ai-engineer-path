@@ -9,15 +9,15 @@ import { ProjectsView } from "@/components/projects-view";
 import { ResourcesView } from "@/components/resources-view";
 import { JobView } from "@/components/job-view";
 import { ProgressRing } from "@/components/shared";
-import { useProgress } from "@/lib/store";
+import { usePlanStart, useProgress } from "@/lib/store";
 import {
   WEEKS,
   TOTAL_HOURS,
-  PLAN_START,
-  PLAN_END,
   PLAN_WEEKS,
   currentWeek,
   daysUntilStart,
+  planRange,
+  planStatus,
 } from "@/lib/plan-data";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,6 +60,7 @@ export function RoadmapApp() {
   const mounted = useHydrated();
   const now = mounted ? new Date() : null;
   const doneWeeks = useProgress((s) => s.doneWeeks);
+  const start = usePlanStart();
 
   const openWeek = (n: number) => {
     setPhaseFilter("ALL");
@@ -78,14 +79,9 @@ export function RoadmapApp() {
   const weeksDone = Object.values(doneWeeks).filter(Boolean).length;
   const pct = Math.round((weeksDone / WEEKS.length) * 100);
 
-  const beforeStart = now ? now.getTime() < PLAN_START.getTime() : true;
-  const daysToStart = now ? daysUntilStart(now) : 0;
-  // PLAN_END is the last day (midnight); the plan runs until that day is over.
-  const running =
-    now !== null &&
-    now.getTime() >= PLAN_START.getTime() &&
-    now.getTime() < PLAN_END.getTime() + 86_400_000;
-  const currentWk = running ? currentWeek(now) : null;
+  const status = now ? planStatus(start, now) : "before";
+  const daysToStart = now ? daysUntilStart(start, now) : 0;
+  const currentWk = now && status === "running" ? currentWeek(start, now) : null;
 
   if (!mounted) {
     return (
@@ -118,10 +114,12 @@ export function RoadmapApp() {
             </div>
             <div className="ml-auto flex items-center gap-3">
               <span className="hidden rounded-full border border-muted bg-muted px-3 py-1 text-xs text-muted-foreground sm:inline-block">
-                {running
+                {status === "running"
                   ? `Week ${currentWk} of ${PLAN_WEEKS}`
-                  : beforeStart
-                    ? `Starts in ${daysToStart} days`
+                  : status === "before"
+                    ? daysToStart === 1
+                      ? "Starts tomorrow"
+                      : `Starts in ${daysToStart} days`
                     : "Program finished — keep shipping"}
               </span>
               <ProgressRing value={pct} size={40} stroke={5} label={`${pct}`} />
@@ -165,7 +163,7 @@ export function RoadmapApp() {
         <footer className="border-t bg-muted/40">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-xs text-muted-foreground sm:px-6">
             <span className="font-medium text-foreground">
-              7 Dec 2026 → 18 Jul 2027 · {TOTAL_HOURS} h · 6 projects
+              {planRange(start)} · {TOTAL_HOURS} h · 6 projects
             </span>
             <span>Companion to the PDF roadmap & Excel tracker</span>
             <span className="ml-auto">Progress saved locally — export a backup from the Dashboard</span>
